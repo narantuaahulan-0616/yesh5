@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЭЕШ Бэлтгэл — 12-р анги</title>
+<style>
+:root{--bg:#f5f7ff;--card:#fff;--ink:#17213b;--muted:#68738e;--line:#e7eaf4;--primary:#635bdb;--secondary:#13b8a6;--soft:#eeedff;--danger:#e45d73;--shadow:0 16px 45px #28346b12}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e9e7ff 0,transparent 30%),var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--primary);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.ghost{background:var(--soft);color:var(--primary)}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+header{max-width:1180px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:19px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#635bdb,#16b9a7);display:grid;place-items:center;color:white;font-size:21px}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{background:transparent;color:var(--muted);padding:9px 12px}.nav button.active{background:var(--soft);color:var(--primary)}
+main{max-width:1180px;margin:12px auto 70px;padding:0 24px}.hero{background:linear-gradient(120deg,#252b59,#625bd5 65%,#13b8a6);color:white;border-radius:28px;padding:42px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;box-shadow:var(--shadow)}.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.1;margin:10px 0}.hero p{color:#e5e8ff;max-width:620px}.hero-art{display:grid;place-items:center;font-size:90px;opacity:.95}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;color:#bfc5ff}.hero .eyebrow{color:#c9ceff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.stat,.panel,.subject,.question-card,.result-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}.stat b{display:block;font-size:25px}.stat span,.muted{color:var(--muted);font-size:13px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 16px}.section-head h2{margin:0;font-size:24px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.subject{padding:17px;transition:.2s;cursor:pointer}.subject:hover{transform:translateY(-3px);border-color:#b9b5ff}.subject .emoji{font-size:27px}.subject h3{margin:9px 0 3px;font-size:16px}.subject small{color:var(--muted)}
+.panel{margin-top:20px}.hidden{display:none!important}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.field{display:grid;gap:6px;margin:12px 0}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcff;color:var(--ink)}.field textarea{min-height:100px;resize:vertical}.pill{background:#f1f0ff;color:var(--primary);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.variants{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.variant{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;text-align:left;color:var(--ink)}.variant:hover{border-color:var(--primary);background:#faf9ff}
+.progress{height:8px;background:#eceef7;border-radius:20px;overflow:hidden;flex:1}.progress>div{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));width:0}
+.option{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:13px;border-radius:13px;margin:9px 0;cursor:pointer}.option:has(input:checked){border-color:var(--primary);background:#f7f6ff}.option input{margin-top:4px;accent-color:var(--primary)}
+.qnav{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}.qnav button{width:38px;height:38px;padding:0;background:#f0f1f8;color:var(--muted)}.qnav button.done{background:#dff7f2;color:#087f72}.qnav button.current{background:var(--primary);color:#fff}
+.answer-row{border-radius:12px;padding:12px;margin:8px 0;background:#f7f8fc}.correct{border:1px solid #6bc8a9;background:#edfbf5}.wrong{border:1px solid #ee9aaa;background:#fff2f4}
+footer{text-align:center;color:var(--muted);padding:35px 20px;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding:28px}.hero-art{display:none}.variants{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}main{padding:0 14px}.hero{padding:23px}.nav{width:100%}.nav button{padding:8px}}
+
+/* ХБИ-д хүртээмжтэй байдлыг дэмжих тохиргоо */
+:focus-visible{outline:3px solid #f59e0b!important;outline-offset:3px}
+.skip-link{position:absolute;left:-9999px;top:8px;background:#111;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999}.skip-link:focus{left:8px}
+.access-tools{max-width:1180px;margin:0 auto;padding:0 24px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.access-tools button{padding:8px 12px;font-size:14px}.access-tools .outline{background:#fff;color:var(--ink)}
+body.high-contrast{--bg:#fff;--card:#fff;--ink:#000;--muted:#292929;--line:#555;--primary:#111;--secondary:#075e54;--soft:#e8e8e8;background:#fff}
+body.high-contrast .hero{background:#111;color:#fff}body.high-contrast .hero p{color:#fff}
+body.large-text{font-size:18px}body.larger-text{font-size:21px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<a class="skip-link" href="#mainContent">Үндсэн агуулга руу алгасах</a>
+<header><div class="brand"><div class="logo">Э</div><div>ЭЕШ <span style="color:var(--primary)">БЭЛТГЭЛ</span><div class="muted" style="font-size:11px;font-weight:500">12-р ангийн сурагчдад</div></div></div>
+<nav class="nav"><button class="active" data-page="home">Нүүр</button><button data-page="tests">Шалгалтууд</button><button data-page="guide">Заавар</button><button data-page="feedback">Санал хүсэлт</button><button data-page="account" id="accountNav">Миний булан</button></nav></header>
+<div class="access-tools" role="region" aria-label="Хүртээмжийн тохиргоо">
+<strong>Хүртээмж:</strong>
+<button type="button" class="outline" onclick="setTextSize('normal')" aria-label="Үсгийн хэмжээг хэвийн болгох">A</button>
+<button type="button" class="outline" onclick="setTextSize('large')" aria-label="Үсгийг томруулах">A+</button>
+<button type="button" class="outline" onclick="setTextSize('larger')" aria-label="Үсгийг маш томруулах">A++</button>
+<button type="button" class="outline" onclick="toggleContrast()" aria-pressed="false" id="contrastButton">Өндөр контраст</button>
+<span class="muted" id="accessStatus" aria-live="polite">Гар болон дэлгэц уншигч ашиглан удирдах боломжтой.</span>
+</div>
+<main id="mainContent" tabindex="-1">
+<section id="home">
+<div class="hero"><div><div class="eyebrow">Ирээдүйдээ итгэлтэй алх</div><h1>ЭЕШ-дээ<br>хамтдаа бэлдэцгээе.</h1><p>10 хичээлийн шинээр зохиосон жишиг даалгавраар мэдлэгээ сорь. Шалгалт, оноо, тайлбар бүгд энэ вебсайт дотор ажиллана.</p><button onclick="showPage('tests')">Шалгалт эхлүүлэх →</button></div><div class="hero-art">📚✦</div></div>
+<div class="stats"><div class="stat"><b>10</b><span>Сонгох хичээл</span></div><div class="stat"><b>4</b><span>Сонгох хувилбар</span></div><div class="stat"><b>1,600</b><span>Давхцахгүй жишиг асуулт</span></div></div>
+</section>
+<section id="tests" class="hidden"><div class="section-head" id="subjects"><div><div class="eyebrow" style="color:var(--primary)">Шалгалтаа сонго</div><h2>10 хичээлийн шалгалт</h2></div><span class="pill">40 асуулт · 60 минут</span></div>
+<div class="grid" id="subjectGrid"></div>
+<div id="variantPanel" class="panel hidden"><div class="row"><div><div class="eyebrow" style="color:var(--primary)">Хувилбар сонгох</div><h2 id="chosenSubject" style="margin:4px 0"></h2><div class="muted">Шинээр зохиосон жишиг асуултаар шалгалт өгнө.</div></div><button class="ghost" onclick="closeVariants()">Хаах</button></div><div class="variants" id="variantGrid"></div><p class="muted" style="margin-top:14px">Нийт 1,600 асуулт. Нэг хичээлийн А, Б, В, Г хувилбар тус бүр 40 өөр даалгавартай; хувилбаруудын асуулт, өгөгдөл ялгаатай.</p></div>
+<div id="exam" class="panel hidden"></div><div id="results" class="panel hidden"></div>
+</section>
+<section id="guide" class="hidden"><div class="panel"><div class="eyebrow" style="color:var(--primary)">Тусламж</div><h2>Вебсайт ашиглах заавар</h2><ol><li>Вебсайтад ороход нэр болон нууц үг асууна. Туршилтын нууц үг: 1234.</li><li>Нүүр хуудаснаас 10 хичээлийн аль нэгийг сонгоно.</li><li>Хичээлээ сонгоод А, Б, В, Г хувилбарын аль нэгийг сонгоно.</li><li>Асуултад хариулж, өмнөх/дараах товчоор шилжинэ.</li><li>Дуусгах үед оноо болон асуулт бүрийн тайлбарыг харна.</li><li>Нэг шалгалт 40 асуулттай бөгөөд 60 минут үргэлжилнэ. Хугацаа дуусахад шалгалт автоматаар дуусна.</li><li>Санал хүсэлт хэсгээр үнэлгээ, сэтгэгдлээ илгээнэ.</li></ol><h3>Видео заавар</h3><p class="muted">Таны өгсөн YouTube бичлэгийг энэ хуудсанд шууд суулгалаа. Видео тоглуулах боломжгүй бол доорх холбоосоор нээнэ үү.</p><div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px"><iframe src="https://www.youtube-nocookie.com/embed/ZsSLgjkNCMY" title="Вебсайт ашиглах заавар" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen></iframe></div><p><a href="https://youtu.be/ZsSLgjkNCMY?si=tNWrKHoT-prXMEmG" target="_blank" rel="noopener">YouTube дээр нээх ↗</a></p></div></section>
+<section id="feedback" class="hidden"><div class="panel"><div class="eyebrow" style="color:var(--primary)">Таны санал бидэнд чухал</div><h2>Санал хүсэлт, үнэлгээ</h2><form id="feedbackForm"><div class="field"><label>Үнэлгээ</label><select id="rating"><option value="5">★★★★★ — Маш сайн</option><option value="4">★★★★☆ — Сайн</option><option value="3">★★★☆☆ — Дунд</option><option value="2">★★☆☆☆ — Сайжруулах хэрэгтэй</option><option value="1">★☆☆☆☆ — Муу</option></select></div><div class="field"><label>Санал, хүсэлт</label><textarea id="comment" placeholder="Сайжруулах зүйлээ бичнэ үү..."></textarea></div><button>Илгээх</button><p class="muted" id="feedbackMsg"></p></form></div></section>
+<section id="account" class="hidden"><div class="panel" style="max-width:520px;margin:30px auto"><div class="eyebrow" style="color:var(--primary)">Хувийн булан</div><h2 id="accountTitle">Нэвтрэх / Бүртгүүлэх</h2><p class="muted">Нэвтрэх нэрээ сонгоно уу. Туршилтын нууц үг: <b>1234</b>.</p><form id="loginForm"><div class="field"><label>Нэр</label><input id="username" required placeholder="Нэрээ оруулна уу"></div><div class="field"><label>Нууц үг</label><input id="password" type="password" required placeholder="Нууц үг: 1234" autocomplete="current-password"></div><button>Нэвтрэх / Бүртгүүлэх</button></form><div id="userInfo" class="hidden"><p id="welcome"></p><button class="ghost" onclick="logout()">Гарах</button></div></div></section>
+</main><footer>© 2026 ЭЕШ Бэлтгэл · Сурагчдын мэдлэгээ сорих платформ</footer>
+<style>
+#loginGate{position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#202650ee,#5148bbee);display:grid;place-items:center;padding:20px}
+#loginGate .gate-card{width:min(100%,430px);background:#fff;border-radius:24px;padding:30px;box-shadow:0 25px 80px #1118;color:#17213b}
+#loginGate h1{margin:0 0 8px;font-size:27px}#loginGate p{color:#68738e}#loginGate .field{margin:14px 0}#loginGate input{width:100%;padding:13px;border:1px solid #dfe3ef;border-radius:12px;font:inherit}#gateError{color:#c22;font-weight:700;min-height:24px}
+.timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:900;color:#b54708;background:#fff4e5;padding:8px 13px;border-radius:12px}
+</style>
+<div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+ <div class="gate-card"><div class="logo" aria-hidden="true">Э</div><h1 id="gateTitle">ЭЕШ бэлтгэлд тавтай морил</h1><p>Үргэлжлүүлэхийн тулд нэр болон нууц үгээ оруулна уу.</p>
+ <form id="gateForm"><div class="field"><label for="gateName">Нэвтрэх нэр</label><input id="gateName" required autocomplete="username" placeholder="Нэрээ бичнэ үү"></div><div class="field"><label for="gatePass">Нууц үг</label><input id="gatePass" type="password" required autocomplete="current-password" placeholder="Нууц үг"></div><p id="gateError" aria-live="polite"></p><button type="submit" style="width:100%">Нэвтрэх</button></form><p class="muted" style="font-size:12px;margin-bottom:0">Туршилтын нууц үг: 1234</p></div>
+</div>
+<script>
+const subjects=[['Монгол хэл','📖'],['Англи хэл','🌍'],['Физик','⚛️'],['Математик','📐'],['Орос хэл','🇷🇺'],['Биологи','🧬'],['Түүх','🏛️'],['Хими','🧪'],['Нийгэм','👥'],['Газар зүй','🌏']];
+const letters=['А','Б','В','Г'];
+let currentSubject='',currentVariant=0,questions=[],answers={},qIndex=0,user=sessionStorage.getItem('examUser')||'',timeLeft=3600,timerHandle=null,examStartedAt=0;
+const $=id=>document.getElementById(id);
+function setTextSize(size){document.body.classList.remove('large-text','larger-text');if(size==='large')document.body.classList.add('large-text');if(size==='larger')document.body.classList.add('larger-text');$('accessStatus').textContent='Үсгийн хэмжээг шинэчиллээ.';}
+function toggleContrast(){const on=document.body.classList.toggle('high-contrast');$('contrastButton').setAttribute('aria-pressed',String(on));$('accessStatus').textContent=on?'Өндөр контраст идэвхжлээ.':'Ердийн өнгөний горим идэвхжлээ.';}
+function showPage(page){['home','tests','guide','feedback','account'].forEach(p=>$(p)?.classList.toggle('hidden',p!==page));document.querySelectorAll('.nav button').forEach(b=>{b.classList.toggle('active',b.dataset.page===page)});window.scrollTo({top:0,behavior:'smooth'});}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+function renderSubjects(){$('subjectGrid').innerHTML=subjects.map(([s,e])=>`<button class="subject" style="text-align:left;color:var(--ink);background:#fff" onclick="selectSubject('${s}')"><div class="emoji">${e}</div><h3>${s}</h3><small>40 асуулт · 60 минут</small></button>`).join('');}
+function selectSubject(s){currentSubject=s;$('chosenSubject').textContent=s+' шалгалт';$('variantGrid').innerHTML=letters.map((v,i)=>`<button class="variant" onclick="startExam(${i})"><span class="pill">${v} хувилбар</span><h3>${s}</h3><small>40 давхцахгүй асуулт · 60 минут</small></button>`).join('');$('variantPanel').classList.remove('hidden');$('exam').classList.add('hidden');$('results').classList.add('hidden');$('variantPanel').scrollIntoView({behavior:'smooth'});}
+function closeVariants(){$('variantPanel').classList.add('hidden')}
+function q(stem,correct,wrong,explanation){let opts=[String(correct),...wrong.map(String)];let shift=(stem.length+String(correct).length)%4;opts=opts.slice(shift).concat(opts.slice(0,shift));return {question:stem,options:opts,answer:String(correct),explanation};}
+function makeQuestion(subject,g){
+  const variant=Math.floor(g/40), local=g%40, family=local%10, form=Math.floor(local/10), n=variant*4+form+1;
+  const make=(stem,correct,wrong,why)=>q(stem,correct,wrong,why);
+  const pick=(arr)=>arr[(n-1)%arr.length];
+  switch(subject){
+  case 'Математик': {
+    const a=n+3,b=n+5;
+    switch(family){
+      case 0:return form===0?make(`${a}x + ${b} = ${a*3+b}. x-ийг ол.`,String(3),['2','4','5'],'Тогтмол гишүүнийг хасаад коэффициентэд хуваана.'):
+        form===1?make(`${a}(x − 2) = ${a*4}. x-ийг ол.`,String(6),['4','5','8'],'Хоёр талыг коэффициентэд хувааж, дараа нь 2-ыг нэмнэ.'):
+        form===2?make(`${a}x − ${b} = ${a*2-b}. x-ийн утгыг ол.`,String(2),['1','3','4'],'Тогтмол гишүүнийг нөгөө талд шилжүүлээд хуваана.'):
+        make(`${a}(x + 1) − ${a} = ${a*4}. x-ийг ол.`,String(4),['2','3','5'],'Хаалтыг задлахад ax=a·4 болно.');
+      case 1:{const x=n+2,y=n+6;return form===0?make(`${x} ба ${y} талтай тэгш өнцөгтийн талбайг ол.`,String(x*y),[String(2*(x+y)),String(x+y),String(x*y+2)],'Талбай S=a·b.'):
+        form===1?make(`Катетууд нь ${x} см, ${y} см тэгш өнцөгт гурвалжны талбайг ол.`,String(x*y/2),[String(x*y),String(x+y),String(2*x+y)],'Тэгш өнцөгт гурвалжны талбай S=ab/2.'):
+        form===2?make(`Квадратын тал ${x} см бол периметрийг ол.`,String(4*x),[String(x*x),String(2*x),String(4*x+4)],'Квадратын периметр 4a.'):
+        make(`Суурь нь ${x} см, өндөр нь ${y} см гурвалжны талбайг ол.`,String(x*y/2),[String(x*y),String(2*x+y),String(x+y)],'Гурвалжны талбай S=ah/2.');}
+      case 2:{const x=20+n*5;return form===0?make(`${x} тооны 15%-ийг ол.`,String(x*.15),[String(x*.1),String(x*.2),String(x*.25)],'Хувийг олохдоо тоог 0.15-аар үржүүлнэ.'):
+        form===1?make(`${x} тоог 20%-иар нэмэгдүүлбэл хэд болох вэ?`,String(x*1.2),[String(x*.8),String(x+20),String(x*1.02)],'20%-иар нэмэх нь 1.2-оор үржүүлэхтэй адил.'):
+        form===2?make(`${x} тоог 10%-иар бууруулбал хэд болох вэ?`,String(x*.9),[String(x*.1),String(x*1.1),String(x-10)],'10%-ийг хасахад 0.9 хувь үлдэнэ.'):
+        make(`${x} нь ямар тооны 25% вэ?`,String(x*4),[String(x/4),String(x*2),String(x*5)],'25%=1/4 тул 4-өөр үржүүлнэ.');}
+      case 3:{const x=n+4;return form===0?make(`√${x*x} илэрхийллийн утгыг ол.`,String(x),[String(x-1),String(x+1),String(x*x)],'Квадрат язгуур нь эерэг үндсэн утгыг авна.'):
+        form===1?make(`${x}² − ${x-1}² ялгаврыг ол.`,String(2*x-1),[String(2*x+1),String(x*x),String(x-1)],'a²−b²=(a−b)(a+b).'):
+        form===2?make(`(${x}+2)²-ийн утгыг ол.`,String((x+2)**2),[String(x*x+4),String(x+4),String((x+2)*2)],'Хаалт доторх нийлбэрийг квадратлана.'):
+        make(`√${(x+1)**2} + ${x} илэрхийллийг бод.`,String(2*x+1),[String(x+1),String(2*x),String(x*x)],'Эхлээд язгуурыг бодоод нэмнэ.');}
+      case 4:{const x=n+2;return form===0?make(`Арифметик прогрессийн a₁=${x}, d=3 бол a₆-г ол.`,String(x+15),[String(x+12),String(x+18),String(x*6)],'aₙ=a₁+(n−1)d.'):
+        form===1?make(`Арифметик прогрессийн a₁=${x}, d=2 бол a₈-г ол.`,String(x+14),[String(x+12),String(x+16),String(x*8)],'a₈=a₁+7d.'):
+        form===2?make(`Геометр прогрессийн a₁=${x}, q=2 бол a₄-г ол.`,String(x*8),[String(x*6),String(x*4),String(x*16)],'a₄=a₁q³.'):
+        make(`Арифметик прогрессийн эхний гишүүн ${x}, тав дахь гишүүн ${x+12}. Ялгаврыг ол.`,String(3),['2','4','5'],'d=(a₅−a₁)/4.');}
+      case 5:{const x=n+1;return form===0?make(`y=3x+${x} функцэд x=2 үед y хэд вэ?`,String(6+x),[String(3+x),String(6-x),String(2*x)],'x=2-ыг функцэд орлуулна.'):
+        form===1?make(`y=−2x+${x+5} функцийн y-тэнхлэгтэй огтлолцох цэгийн ординатыг ол.`,String(x+5),[String(-2),String(0),String(x)],'y-тэнхлэг дээр x=0.'):
+        form===2?make(`y=${x}x функцэд x=3 үед y хэд вэ?`,String(3*x),[String(x+3),String(x),String(3+x*2)],'Коэффициентийг x-ээр үржүүлнэ.'):
+        make(`y=x²−${x} функцэд x=4 үед y хэд вэ?`,String(16-x),[String(4-x),String(16+x),String(8-x)],'x=4-ийг квадрат функцэд орлуулна.');}
+      case 6:{const x=n+2;return form===0?make(`Талууд нь ${x}, ${x+2}, ${x+4} гурвалжны периметрийг ол.`,String(3*x+6),[String(3*x+4),String(2*x+6),String(3*x+8)],'Периметр нь талуудын нийлбэр.'):
+        form===1?make(`Радиус ${x} см тойргийн диаметрийг ол.`,String(2*x),[String(x),String(x*x),String(4*x)],'Диаметр d=2r.'):
+        form===2?make(`Тал нь ${x} см квадратын талбайг ол.`,String(x*x),[String(4*x),String(2*x),String(x+4)],'Квадратын талбай a².'):
+        make(`Урт ${x+3} см, өргөн ${x} см тэгш өнцөгтийн периметрийг ол.`,String(4*x+6),[String(x*(x+3)),String(2*x+3),String(4*x+3)],'P=2(a+b).');}
+      case 7:{const x=n+2;return form===0?make(`Уутанд ${x} улаан, ${x+3} цэнхэр бөмбөг байна. Улаан бөмбөг авах магадлал?`,`${x}/${2*x+3}`,[`${x+3}/${2*x+3}`,'1/2',`1/${2*x+3}`],'Тааламжтай тохиолдлыг нийт тохиолдолд хуваана.'):
+        form===1?make(`Шоо орхиход 4-өөс их тоо буух магадлал?`,'1/2',['1/3','1/6','2/3'],'5, 6 гэсэн хоёр боломж нийт зургаагаас.'):
+        form===2?make(`Зоосыг нэг удаа шидэхэд сүлд буух магадлал?`,'1/2',['1/4','1/3','1'],'Хоёр тэнцүү боломжийн нэг нь сүлд.'):
+        make(`1-ээс ${x+4} хүртэлх бүхэл тооноос санамсаргүй сонгоход тэгш тоо байх магадлал?`,`${Math.floor((x+4)/2)}/${x+4}`,[`1/${x+4}`,'1/2',`${Math.ceil((x+4)/2)}/${x+4}`],'Тэгш тоонуудын тоог нийт сонголтын тоонд харьцуулна.');}
+      case 8:{const x=n+3;return form===0?make(`${x}, ${x+2}, ${x+4}, ${x+6} тоонуудын арифметик дунджийг ол.`,String(x+3),[String(x+2),String(x+4),String(x+6)],'Нийлбэрийг дөрөвт хуваана.'):
+        form===1?make(`${x}, ${x+1}, ${x+2} өгөгдлийн медианыг ол.`,String(x+1),[String(x),String(x+2),String(x+3)],'Эрэмбэлсэн гурван тооны голын утга медиан.'):
+        form===2?make(`2x=${2*x} бол x-ийг ол.`,String(x),[String(2*x),String(x+1),String(x-1)],'Хоёр талыг 2-т хуваана.'):
+        make(`${x+2} ба ${x} тооны хамгийн их ерөнхий хуваагчийг ол.`,String(gcd(x+2,x)),[String(x),String(2),String(x+2)],'ХИЕХ нь хоёр тоог үлдэгдэлгүй хуваах хамгийн их тоо.');}
+      default:{const x=n+2;return form===0?make(`2, 5, 8, 11, ... дарааллын ${x}-дахь гишүүнийг ол.`,String(2+3*(x-1)),[String(3*x),String(2*x),String(3*x+2)],'Эхний гишүүн 2, ялгавар 3.'):
+        form===1?make(`3, 6, 12, 24, ... геометр прогрессийн ${x}-дахь гишүүнийг ол.`,String(3*2**(x-1)),[String(3*x),String(6*x),String(2**x)],'Гишүүн бүр өмнөхөө 2-оор үржүүлсэн.'):
+        form===2?make(`5x−${x}= ${5*x-x}. x-ийг ол.`,String(x),['1','2','3'],'Тэнцэтгэлийн хоёр талаас тогтмолыг хасна.'):
+        make(`x/4=${x} бол x хэд вэ?`,String(4*x),[String(x/4),String(2*x),String(x+4)],'Хоёр талыг 4-өөр үржүүлнэ.');}
+    }
+  }
+  case 'Физик': {
+    const m=n+2, t=n+3, F=n+4;
+    switch(family){
+      case 0:return form===0?make(`Бие ${t} секундэд ${m*6} м зам туулжээ. Дундаж хурдыг ол.`,`${m*6/t} м/с`,['2 м/с','3 м/с','6 м/с'],'v=s/t.'):
+        form===1?make(`Автомашин ${m*5} км замыг ${m} цагт туулсан. Дундаж хурд?`,'5 км/ц',['m км/ц'.replace('m',String(m)),'10 км/ц','2 км/ц'],'v=s/t.'):
+        form===2?make(`Дугуйчин 4 м/с хурдтай ${m} секунд явбал хэдэн метр зам туулах вэ?`,`${4*m} м`,[`${m} м`,'4 м',`${4+m} м`],'s=vt.'):
+        make(`Хурд 72 км/ц-ийг м/с болгон илэрхийл.`,'20 м/с',['18 м/с','25 м/с','72 м/с'],'Км/ц-ийг м/с болгохдоо 3.6-д хуваана.');
+      case 1:return form===0?make(`Масс ${m} кг биед ${F} Н хүч үйлчилбэл хурдатгал хэд вэ?`,`${F/m} м/с²`,[`${F} м/с²`,`${m/F} м/с²`,'1 м/с²'],'Ньютоны II хууль a=F/m.'):
+        form===1?make(`5 кг биед 20 Н хүч үйлчлэхэд хурдатгал?`,'4 м/с²',['5 м/с²','10 м/с²','100 м/с²'],'a=F/m.'):
+        form===2?make(`Хурдатгал ${m} м/с², масс 2 кг бол хүчийг ол.`,`${2*m} Н`,[`${m} Н`,'2 Н',`${m+2} Н`],'F=ma.'):
+        make(`Биеийн масс ${m} кг, жингийн хүчийг g=10 Н/кг гэж үзвэл жин хэд вэ?`,`${10*m} Н`,[`${m} Н`,`${10+m} Н`,`${m/10} Н`],'P=mg.');
+      case 2:return form===0?make(`Гүйдэл 2 А, эсэргүүцэл ${m} Ω бол хүчдэлийг ол.`,`${2*m} В`,[`${m} В`,'2 В',`${m+2} В`],'Омын хууль U=IR.'):
+        form===1?make(`Хүчдэл 12 В, эсэргүүцэл 4 Ω бол гүйдэл?`,'3 А',['4 А','8 А','48 А'],'I=U/R.'):
+        form===2?make(`Гүйдэл ${m} А, хүчдэл 6 В бол чадлыг ол.`,`${6*m} Вт`,[`${m} Вт`,'6 Вт',`${m+6} Вт`],'P=UI.'):
+        make(`Эсэргүүцэл 5 Ω, гүйдэл 2 А бол чадал хэд вэ?`,'20 Вт',['10 Вт','7 Вт','25 Вт'],'P=I²R.');
+      case 3:return form===0?make(`${F} Н хүчээр биеийг 4 м шилжүүлэхэд хийсэн ажил?`,`${4*F} Ж`,[`${F} Ж`,'4 Ж',`${F+4} Ж`],'A=Fs.'):
+        form===1?make(`60 Вт төхөөрөмж 3 секунд ажиллахад хийх ажил?`,'180 Ж',['20 Ж','60 Ж','120 Ж'],'A=Pt.'):
+        form===2?make(`200 Ж ажлыг 10 секундэд хийсэн бол чадал?`,'20 Вт',['2000 Вт','10 Вт','2 Вт'],'P=A/t.'):
+        make(`Масс 2 кг бие 3 м/с хурдтай бол кинетик энерги?`,'9 Ж',['6 Ж','18 Ж','3 Ж'],'Eₖ=mv²/2.');
+      case 4:return form===0?make(`Масс ${m} кг, эзлэхүүн 2 м³ бол нягт?`,`${m/2} кг/м³`,[`${2*m} кг/м³`,`${m} кг/м³`,'2 кг/м³'],'ρ=m/V.'):
+        form===1?make(`Нягт 800 кг/м³, эзлэхүүн 0.5 м³ бол масс?`,'400 кг',['800 кг','1600 кг','4000 кг'],'m=ρV.'):
+        form===2?make(`Масс 600 г, эзлэхүүн 200 см³ бол нягт?`,'3 г/см³',['2 г/см³','4 г/см³','6 г/см³'],'ρ=m/V.'):
+        make(`Даралт 200 Па, талбай 2 м² бол хүч?`,'400 Н',['100 Н','200 Н','800 Н'],'p=F/S тул F=pS.');
+      case 5:return form===0?make(`Давтамж ${m} Гц бол хэлбэлзлийн үе?`,`1/${m} с`,[`${m} с`,'2 с','1 с'],'T=1/f.'):
+        form===1?make(`Үе 0.25 с бол давтамж?`,'4 Гц',['2 Гц','0.25 Гц','8 Гц'],'f=1/T.'):
+        form===2?make(`Долгионы урт 2 м, давтамж 5 Гц бол хурд?`,'10 м/с',['7 м/с','2.5 м/с','5 м/с'],'v=λf.'):
+        make(`Дуу агаарт ойролцоогоор ямар хурдтай тархдаг вэ?`,'340 м/с',['34 м/с','3000 м/с','3×10⁸ м/с'],'Агаарт дууны хурд ойролцоогоор 340 м/с.');
+      case 6:return form===0?make(`Масс ${m} кг бие 10 м өндөрт байвал g=10 Н/кг үед потенциал энерги?`,`${m*100} Ж`,[`${m*10} Ж`,`${m*20} Ж`,'100 Ж'],'Eₚ=mgh.'):
+        form===1?make(`Чадал 100 Вт төхөөрөмж 5 секундэд хэдэн Ж ажил хийх вэ?`,'500 Ж',['20 Ж','100 Ж','1000 Ж'],'A=Pt.'):
+        form===2?make(`100 Н хүчийг 2 м² талбайд үйлчлэхэд даралт?`,'50 Па',['200 Па','100 Па','25 Па'],'p=F/S.'):
+        make(`Шингэний гүнд даралт юунаас хамаарах вэ?`,'Нягт ба гүнээс',['Зөвхөн савны хэлбэрээс','Зөвхөн өнгөнөөс','Савны эзлэхүүнээс'],'Гидростатик даралт p=ρgh.');
+      case 7:return form===0?make(`Дуу ямар орчинд тархахгүй вэ?`,'Вакуумд',['Агаарт','Усанд','Металлд'],'Дуу тархахад материаллаг орчин шаардлагатай.'):
+        form===1?make(`Гэрлийн ойролтод тусах өнцөг ба ойх өнцөг ямар хамааралтай вэ?`,'Тэнцүү',['Нэг нь хоёр дахин их','Нийлбэр нь 90°','Хамааралгүй'],'Ойлтын хууль: тусах өнцөг ойх өнцөгтэй тэнцүү.'):
+        form===2?make(`Гэрлийн хурд хамгийн их байх орчин?`,'Вакуум',['Ус','Шил','Мөс'],'Вакуум дахь гэрлийн хурд хамгийн их.'):
+        make(`Цуглуулагч линз параллель цацрагийг хаана төвлөрүүлдэг вэ?`,'Фокус дээр',['Оптик төвд','Хязгааргүйд','Линзний ирмэгт'],'Цуглуулагч линз параллель цацрагийг фокус дээр цуглуулна.');
+      case 8:return form===0?make(`Хий халах үед эзлэхүүн тогтмол байвал даралт хэрхэн өөрчлөгдөх вэ?`,'Ихэснэ',['Багасна','Өөрчлөгдөхгүй','Тэг болно'],'Тогтмол эзлэхүүнд температур өсөхөд даралт өснө.'):
+        form===1?make(`Дулаан дамжуулалтын аль хэлбэр вакуумд явагдаж болох вэ?`,'Цацрал',['Дамжуулалт','Конвекц','Зөвхөн урсгал'],'Цацрал орчин шаардахгүй.'):
+        form===2?make(`0°C температур хэдэн Кельвинтэй ойролцоо тэнцүү вэ?`,'273 K',['0 K','100 K','373 K'],'K=°C+273.'):
+        make(`Бодис хайлах үед температур (цэвэр бодист) яах вэ?`,'Тогтмол байна',['Тасралтгүй өснө','Тэг болно','Эхлээд буурна'],'Хайлахын далд дулаан шингээх үед температур тогтвортой байна.');
+      default:return form===0?make(`Соронзын ижил туйлууд хоорондоо яах вэ?`,'Түлхэлцэнэ',['Таталцана','Нөлөөлөхгүй','Уусна'],'Ижил туйлууд түлхэлцэж, эсрэг туйлууд таталцана.'):
+        form===1?make(`Цахилгаан цэнэгийн SI нэгж?`,'Кулон',['Ампер','Вольт','Ом'],'Цэнэгийн нэгж кулон.'):
+        form===2?make(`Гүйдлийн хүчийг ямар багажаар хэмжих вэ?`,'Амперметр',['Вольтметр','Омметр','Термометр'],'Гүйдлийг амперметрээр хэмжинэ.'):
+        make(`Цуваа холболтод нийт эсэргүүцэл хэрхэн олдох вэ?`,'Эсэргүүцлүүдийг нэмнэ',['Хамгийн багыг авна','Үржүүлнэ','Тэгтэй тэнцэнэ'],'Цуваа холболтод R=R₁+R₂+... .');
+    }
+  }
+  case 'Хими': {
+    const x=n+4;
+    switch(family){
+      case 0:return form===0?make(`Атомын дугаар ${x} юуг илэрхийлдэг вэ?`,'Протоны тоо',['Нейтроны тоо','Молекулын тоо','Изотопын тоо'],'Атомын дугаар нь цөм дэх протоны тоо.'):
+        form===1?make(`Саармаг атом ${x} протонтой бол хэдэн электронтой вэ?`,String(x),[String(x+1),String(x-1),String(2*x)],'Саармаг атомд электрон ба протоны тоо тэнцүү.'):
+        form===2?make(`Изотопууд юугаараа ялгаатай вэ?`,'Нейтроны тоогоор',['Протоны тоогоор','Электроны давхраагаар','Химийн тэмдгээр'],'Изотопын протоны тоо ижил, нейтроны тоо өөр.'):
+        make(`Үелэх системийн нэг үеийн элементүүдэд юу ижил байдаг вэ?`,'Электрон давхрааны тоо',['Валентын электрон заавал ижил','Атом масс','Нейтроны тоо'],'Нэг үеийн элементүүд ижил тооны электрон давхраатай.');
+      case 1:return form===0?make(`H₂O молекулд хэдэн устөрөгчийн атом байна вэ?`,'2',['1','3','4'],'H-ийн индекс 2 байна.'):
+        form===1?make(`CO₂ молекулд нийт хэдэн атом байна вэ?`,'3',['2','4','5'],'Нэг нүүрстөрөгч, хоёр хүчилтөрөгчийн атом.'):
+        form===2?make(`Ca(OH)₂ томьёонд хүчилтөрөгчийн атом хэд байна вэ?`,'2',['1','3','4'],'Хаалтын гаднах 2 индекс нь OH бүлгийг хоёр дахин үржүүлнэ.'):
+        make(`Al₂O₃ нэгдэлд нийт хэдэн атом байна вэ?`,'5',['3','4','6'],'Хоёр Al ба гурван O атом байна.');
+      case 2:return form===0?make(`pH=${n+1} уусмал (pH 7-оос бага) ямар шинжтэй вэ?`,'Хүчиллэг',['Суурилаг','Саармаг','Давслаг'],'pH 7-оос бага бол хүчиллэг.'):
+        form===1?make(`pH=7 орчин ямар шинжтэй вэ?`,'Саармаг',['Хүчиллэг','Суурилаг','Исэлдүүлэгч'],'25°C орчимд pH 7 нь саармаг.'):
+        form===2?make(`pH=11 уусмал ямар шинжтэй вэ?`,'Суурилаг',['Хүчиллэг','Саармаг','Давслаг'],'pH 7-оос их бол суурилаг.'):
+        make(`Хүчиллэг уусмалд хөх лакмус ямар өнгөтэй болох вэ?`,'Улаан',['Хөх','Ногоон','Өнгөгүй'],'Хөх лакмус хүчилд улаан болно.');
+      case 3:return form===0?make(`NaCl нэгдлийн нэр?`,'Натрийн хлорид',['Натрийн гидроксид','Кальцийн карбонат','Устөрөгчийн хлорид'],'NaCl нь натрийн хлорид.'):
+        form===1?make(`CaCO₃ бодисын нэр?`,'Кальцийн карбонат',['Кальцийн хлорид','Натрийн карбонат','Кальцийн оксид'],'CaCO₃ нь кальцийн карбонат.'):
+        form===2?make(`NaOH бодис ямар ангилалд хамаарах вэ?`,'Суурь',['Хүчил','Давс','Оксид'],'NaOH нь натрийн гидроксид суурь.'):
+        make(`HCl усан уусмалд ямар бодисын ангилалд хамаарах вэ?`,'Хүчил',['Суурь','Давс','Металл'],'HCl нь давсны хүчил.');
+      case 4:return form===0?make(`Хүчилтөрөгчийн химийн тэмдэг?`,'O',['H','C','N'],'Хүчилтөрөгчийн тэмдэг O.'):
+        form===1?make(`Калийн химийн тэмдэг?`,'K',['P','Ca','C'],'Кали латин нэр Kalium тул K.'):
+        form===2?make(`Мөнгөний химийн тэмдэг?`,'Ag',['Au','Mg','Al'],'Мөнгөний тэмдэг Ag.'):
+        make(`Төмрийн химийн тэмдэг?`,'Fe',['F','Ti','Ir'],'Төмөр ferrum нэрнээс Fe тэмдэгтэй.');
+      case 5:return form===0?make(`Исэлдэлтийн үед электрон юу болдог вэ?`,'Алдана',['Авна','Өөрчлөгдөхгүй','Протон болдог'],'Исэлдэлт нь электрон алдах үйл явц.'):
+        form===1?make(`Ангижрах үед электрон юу болдог вэ?`,'Авна',['Алдана','Нейтрон болно','Устна'],'Ангижрах нь электрон авах үйл явц.'):
+        form===2?make(`Исэлдүүлэгч бодис өөрөө ямар процессод ордог вэ?`,'Ангижирна',['Исэлдэнэ','Ууршина','Задарна'],'Исэлдүүлэгч электрон авч ангижирдаг.'):
+        make(`Ангижруулагч бодис электрон яадаг вэ?`,'Өгнө',['Авна','Хуваана','Протон болгоно'],'Ангижруулагч электрон өгч өөрөө исэлдэнэ.');
+      case 6:return form===0?make(`Катализаторын үүрэг?`,'Урвалын хурдыг өөрчлөх',['Массыг нэмэх','Бүтээгдэхүүн болох','Тэнцвэрийг заавал баруун тийш шилжүүлэх'],'Катализатор идэвхжлийн энергийг өөрчилж урвалын хурдыг нэмэгдүүлнэ.'):
+        form===1?make(`Температур нэмэгдэхэд ихэнх урвалын хурд хэрхэн өөрчлөгдөх вэ?`,'Ихэснэ',['Багасна','Тэг болно','Заавал зогсоно'],'Температур өсөхөд үр дүнтэй мөргөлдөөн олширно.'):
+        form===2?make(`Нунтаг бодисын урвалын хурд яагаад том хэсгээс их байж болох вэ?`,'Гадаргуугийн талбай их',['Масс нь алга болдог','Өнгө өөр','Нягт тэг болдог'],'Их гадаргуу нь мөргөлдөх боломжийг нэмэгдүүлнэ.'):
+        make(`Катализатор урвалын эцсийн тэнцвэрийн байрлалыг өөрчлөх үү?`,'Үгүй',['Заавал баруун тийш шилжүүлнэ','Заавал зүүн тийш шилжүүлнэ','Бүтээгдэхүүний массыг нэмнэ'],'Катализатор тэнцвэрт хүрэх хурдыг өөрчилдөг болохоос байрлалыг өөрчлөхгүй.');
+      case 7:return form===0?make(`Нэг бүлгийн элементүүдийн химийн шинж яагаад төстэй вэ?`,'Валентын электрон төстэй',['Масс ижил','Нейтрон ижил','Цөмийн цэнэг ижил'],'Гадаад давхрааны электрон бүтэц төстэй.'):
+        form===1?make(`Металл элементүүд ерөнхийдөө электрон яах хандлагатай вэ?`,'Алдах',['Авах','Нейтрон болгох','Өөрчлөхгүй байх'],'Металлууд катион үүсгэхдээ электрон алдана.'):
+        form===2?make(`Ион холбоо ихэвчлэн ямар бөөмсийн таталцлаар үүсдэг вэ?`,'Эсрэг цэнэгтэй ионууд',['Ижил цэнэгтэй ионууд','Зөвхөн нейтрон','Молекулын цөмүүд'],'Эсрэг цэнэгтэй катион, анион таталцана.'):
+        make(`Ковалент холбоонд атомууд электроныг яадаг вэ?`,'Хамтран эзэмшинэ',['Бүрэн шилжүүлнэ','Устгана','Протон болгон хувиргана'],'Ковалент холбоо нь электрон хосыг хамтран эзэмшихэд үүснэ.');
+      case 8:return form===0?make(`CO₂ молекулын нэр?`,'Нүүрстөрөгчийн давхар исэл',['Нүүрстөрөгчийн дутуу исэл','Метан','Хүчилтөрөгч'],'CO₂ нь нүүрстөрөгчийн давхар исэл.'):
+        form===1?make(`CH₄ нэгдлийн нэр?`,'Метан',['Этан','Пропан','Метанол'],'CH₄ нь хамгийн энгийн алкан метан.'):
+        form===2?make(`C₂H₆ ямар төрлийн нүүрсустөрөгч вэ?`,'Алкан',['Алкен','Алкин','Спирт'],'Этан нь ханасан нүүрсустөрөгч буюу алкан.'):
+        make(`CH₃OH нэгдлийн функциональ бүлэг?`,'Гидроксил бүлэг (−OH)',['Карбоксил бүлэг','Амин бүлэг','Эфирийн холбоо'],'Метанол нь −OH бүлэг агуулсан спирт.');
+      default:return form===0?make(`Битүү системд химийн урвалын нийт масс яах вэ?`,'Хадгалагдана',['Нэмэгдэнэ','Буурна','Тэг болно'],'Масс хадгалагдах хууль үйлчилнэ.'):
+        form===1?make(`2H₂ + O₂ → 2H₂O урвалд H₂-ийн коэффициент хэд вэ?`,'2',['1','3','4'],'Тэгшитгэлийг атомын тоогоор тэнцүүлнэ.'):
+        form===2?make(`CaCO₃ → CaO + CO₂ урвал ямар төрөл вэ?`,'Задрах урвал',['Нэгдэх урвал','Халах урвал','Саармагжих урвал'],'Нэг бодис хэд хэдэн бүтээгдэхүүн болж задарч байна.'):
+        make(`Хүчил ба суурь урвалд ороход ихэвчлэн юу үүсэх вэ?`,'Давс ба ус',['Зөвхөн хүчилтөрөгч','Металл ба устөрөгч','Зөвхөн хий'],'Саармагжих урвалын бүтээгдэхүүн нь давс ба ус.');
+    }
+  }
+  case 'Биологи': {
+    const x=n+2;
+    switch(family){
+      case 0:return form===0?make(`Эсийн энерги ихээр үүсгэдэг эрхтэнцэр аль вэ?`,'Митохондри',['Рибосом','Бөөм','Вакуоль'],'Митохондрид эсийн амьсгал явагдана.'):
+        form===1?make(`Уураг нийлэгжүүлдэг эрхтэнцэр?`,'Рибосом',['Лизосом','Вакуоль','Хлоропласт'],'Рибосом амин хүчлүүдийг холбон уураг үүсгэнэ.'):
+        form===2?make(`Удамшлын мэдээлэл голчлон хаана хадгалагддаг вэ?`,'Бөөм дэх ДНХ',['Цитоплазмын ус','Эсийн хана','Вакуолийн шүүс'],'Эукариот эсийн ДНХ бөөмд байрлана.'):
+        make(`Ургамлын фотосинтез явагддаг эрхтэнцэр?`,'Хлоропласт',['Митохондри','Рибосом','Лизосом'],'Хлоропласт хлорофилл агуулж фотосинтез явуулна.');
+      case 1:return form===0?make(`Удамшлын мэдээллийг хадгалдаг молекул?`,'ДНХ',['Уураг','Өөх тос','Цардуул'],'ДНХ удамшлын мэдээллийг агуулдаг.'):
+        form===1?make(`ДНХ-ийн мономер нэгж?`,'Нуклеотид',['Амин хүчил','Глюкоз','Өөхний хүчил'],'ДНХ нуклеотидуудаас тогтоно.'):
+        form===2?make(`Уургийн мономер нэгж?`,'Амин хүчил',['Нуклеотид','Глицерин','Глюкоз'],'Уураг амин хүчлүүдээс тогтоно.'):
+        make(`Менделийн удамшлын туршилтад голлон ямар ургамал ашигласан бэ?`,'Вандуй',['Улаан буудай','Эрдэнэ шиш','Наранцэцэг'],'Мендель вандуйн ургамлаар удамшлыг судалсан.');
+      case 2:return form===0?make(`Фотосинтезийн үед ургамал ямар хий шингээдэг вэ?`,'Нүүрсхүчлийн хий',['Хүчилтөрөгч','Азот','Устөрөгч'],'Фотосинтез CO₂ ба усыг ашиглана.'):
+        form===1?make(`Фотосинтезийн гол энергийн эх үүсвэр?`,'Нарны гэрэл',['Хөрсний дулаан','Салхи','Дууны энерги'],'Гэрлийн энерги химийн энергид хувирна.'):
+        form===2?make(`Фотосинтезийн үед ялгарах хий?`,'Хүчилтөрөгч',['Азот','Нүүрстөрөгчийн дутуу исэл','Метан'],'Усны фотолизоор хүчилтөрөгч ялгарна.'):
+        make(`Фотосинтезийн үндсэн органик бүтээгдэхүүний нэг?`,'Глюкоз',['Мочевин','Сүүн хүчил','Гликоген'],'Фотосинтезээр нүүрс ус үүснэ.');
+      case 3:return form===0?make(`Цусанд хүчилтөрөгч зөөвөрлөдөг уураг?`,'Гемоглобин',['Инсулин','Кератин','Коллаген'],'Гемоглобин улаан эсэд хүчилтөрөгч зөөдөг.'):
+        form===1?make(`Цус бүлэгнэлтэд чухал үүрэгтэй эсийн хэлтэрхий?`,'Ялтас эс',['Улаан эс','Мэдрэлийн эс','Булчингийн эс'],'Ялтас эс цус бүлэгнэлтэд оролцоно.'):
+        form===2?make(`Бие махбодыг халдвараас хамгаалахад гол үүрэгтэй цусны эс?`,'Цагаан эс',['Улаан эс','Ялтас эс','Өөхний эс'],'Цагаан эс дархлааны хамгаалалтад оролцоно.'):
+        make(`Цусны улаан эсийн үндсэн үүрэг?`,'Хүчилтөрөгч зөөвөрлөх',['Даавар ялгаруулах','Хоол боловсруулах','Мэдээлэл дамжуулах'],'Гемоглобинтой улаан эс хий зөөвөрлөнө.');
+      case 4:return form===0?make(`Экосистем дэх бүтээгч организмын жишээ?`,'Ногоон ургамал',['Махчин амьтан','Мөөг','Шимэгч хорхой'],'Ургамал фотосинтезээр органик бодис үүсгэнэ.'):
+        form===1?make(`Үхсэн органик бодисыг задалдаг организмын бүлэг?`,'Задлагч',['Бүтээгч','Анхдагч хэрэглэгч','Дээд махчин'],'Мөөг, бактер зэрэг задлагч органик үлдэгдлийг задална.'):
+        form===2?make(`Хүнсний хэлхээний эхэнд ихэвчлэн ямар организм байрлах вэ?`,'Бүтээгч',['Дээд махчин','Хоёрдогч хэрэглэгч','Шимэгч'],'Энерги үйлдвэрлэгчдээс хүнсний хэлхээнд орно.'):
+        make(`Нэг зүйлийн бодгалиуд нэг газар нутагт амьдрахыг юу гэдэг вэ?`,'Популяци',['Экосистем','Биом','Биосфер'],'Популяци нь нэг зүйлийн бодгалиудын бүлэг.');
+      case 5:return form===0?make(`Хүний биеийн удамшлын нэгж?`,'Ген',['Эрхтэн','Эсийн хана','Фермент'],'Ген нь удамшлын мэдээллийн нэгж.'):
+        form===1?make(`Хүний биеийн эсийн хэвийн хромосомын тоо?`,'46',['23','44','48'],'Хүний биеийн ихэнх эс 23 хос хромосомтой.'):
+        form===2?make(`Бэлгийн эсийн хромосомын тоо?`,'23',['46','44','92'],'Гамет нь гаплоид буюу хромосомын хагас тоотой.'):
+        make(`Генотип гэж юуг хэлэх вэ?`,'Организмын генийн бүрдэл',['Гадаад төрхийн шинж','Амьдрах орчин','Эсийн хэмжээ'],'Генотип нь тухайн организмын генетикийн бүрдэл.');
+      case 6:return form===0?make(`Хоол боловсруулалт эхэлдэг эрхтэн?`,'Амны хөндий',['Нарийн гэдэс','Бүдүүн гэдэс','Улаан хоолой'],'Зажлалт ба шүлсний үйлчлэл аманд эхэлнэ.'):
+        form===1?make(`Цөсийг ямар эрхтэн үүсгэдэг вэ?`,'Элэг',['Ходоод','Нойр булчирхай','Бөөр'],'Цөс элгэнд үүсэж цөсний хүүдийд хадгалагдана.'):
+        form===2?make(`Шим бодисын ихэнх шимэгдэлт хаана явагддаг вэ?`,'Нарийн гэдэс',['Амны хөндий','Улаан хоолой','Бүдүүн гэдэс'],'Нарийн гэдэсний хөхлөгүүд шимэгдэлтийн талбайг нэмэгдүүлнэ.'):
+        make(`Инсулин дааврыг ямар эрхтэн ялгаруулдаг вэ?`,'Нойр булчирхай',['Элэг','Бөөр','Уушги'],'Нойр булчирхайн β эс инсулин ялгаруулна.');
+      case 7:return form===0?make(`Үндсээс навч руу ус, эрдэс дамжуулах эд?`,'Ксилем',['Флоэм','Эпидермис','Камбий'],'Ксилем ус, эрдсийг дээш дамжуулна.'):
+        form===1?make(`Навчинд үүссэн органик бодисыг дамжуулах эд?`,'Флоэм',['Ксилем','Эпидермис','Меристем'],'Флоэм органик бодис зөөвөрлөнө.'):
+        form===2?make(`Навчны амсрын гол үүрэг?`,'Хийн солилцоо, ууршилтыг зохицуулах',['Үр үүсгэх','Үндэс бэхлэх','Цардуул задлах'],'Амсар CO₂, O₂ ба усны уурын солилцоог зохицуулна.'):
+        make(`Ургамлын өсөлт явагддаг хуваагдах чадвартай эд?`,'Меристем',['Ксилем','Флоэм','Эпидермис'],'Меристемийн эсүүд идэвхтэй хуваагдана.');
+      case 8:return form===0?make(`Байгалийн шалгарлын онолыг хөгжүүлсэн эрдэмтэн?`,'Чарльз Дарвин',['Грегор Мендель','Луи Пастер','Роберт Кох'],'Дарвин байгалийн шалгарлыг тайлбарласан.'):
+        form===1?make(`Микроорганизмыг судлах шинжлэх ухаан?`,'Микробиологи',['Экологи','Ботаник','Анатоми'],'Микробиологи бичил биетнийг судална.'):
+        form===2?make(`Удамшлын шинжлэх ухааны үндэслэгч гэж хэнийг үздэг вэ?`,'Грегор Мендель',['Чарльз Дарвин','Исаак Ньютон','Луи Пастер'],'Мендель удамшлын үндсэн зүй тогтлыг нээсэн.'):
+        make(`Вакцинжуулалтын үндсэн зорилго?`,'Дархлааны хариу урвалыг бэлтгэх',['Өвчин үүсгэгчийг нэмэгдүүлэх','Бүх бактерийг устгах','Биеийн температурыг өсгөх'],'Вакцин дархлааны тогтолцоонд таних чадвар бий болгоно.');
+      default:return form===0?make(`Эсийн амьсгалын үед энерги ямар молекулд хуримтлагддаг вэ?`,'АТФ',['ДНХ','Целлюлоз','Хлорофилл'],'АТФ нь эсийн шууд ашиглах энергийн хэлбэр.'):
+        form===1?make(`Аэроб амьсгалд зайлшгүй хэрэгтэй хий?`,'Хүчилтөрөгч',['Азот','Нүүрсхүчлийн хий','Устөрөгч'],'Аэроб амьсгал хүчилтөрөгч ашиглана.'):
+        form===2?make(`Бөөрний үндсэн үүргийн нэг?`,'Цусыг шүүж шээс үүсгэх',['Цөс үүсгэх','Хүчилтөрөгч зөөх','Инсулин ялгаруулах'],'Бөөр бодисын солилцооны хаягдлыг шүүнэ.'):
+        make(`Мэдрэлийн эсийн гол үүрэг?`,'Мэдээлэл дамжуулах',['Хүчилтөрөгч тээвэрлэх','Яс бэхжүүлэх','Цөс ялгаруулах'],'Нейрон сэрэл хүлээн авч дамжуулна.');
+    }
+  }
+  case 'Газар зүй': {
+    const x=n+2;
+    switch(family){
+      case 0:return form===0?make(`Дэлхийн хамгийн том далай аль вэ?`,'Номхон далай',['Атлантын далай','Энэтхэгийн далай','Хойд мөсөн далай'],'Номхон далай талбайгаар хамгийн том.'):
+        form===1?make(`Дэлхийн хамгийн том эх газар?`,'Еврази',['Африк','Хойд Америк','Антарктид'],'Европ, Азийг нэгтгэсэн Еврази хамгийн том.'):
+        form===2?make(`Дэлхийн хамгийн өндөр уулын оргил?`,'Эверест',['К2','Килиманжаро','Аконкагуа'],'Эверест далайн түвшнээс дээш хамгийн өндөр.'):
+        make(`Дэлхийн хамгийн том халуун цөл?`,'Сахарын цөл',['Говь','Калахари','Атакама'],'Сахар нь хамгийн том халуун цөл.');
+      case 1:return form===0?make(`Газрын зургийн масштаб 1:${x*10000} бол зураг дээрх 1 см бодит байдалд хэдэн метр вэ?`,String(x*100)+' м',[String(x*10)+' м',String(x*1000)+' м','1 м'],'Сантиметрийг метр болгон хувиргана.'):
+        form===1?make(`Газрын зурагт 1 см нь 2 км-тэй тэнцүү. 5 см зай бодит байдалд?`,'10 км',['2 км','5 км','20 км'],'5×2=10 км.'):
+        form===2?make(`Бодит зай 12 км, масштаб 1:200 000 бол зураг дээр хэдэн см вэ?`,'6 см',['4 см','12 см','24 см'],'12 км=1 200 000 см; 200 000-д хуваана.'):
+        make(`Масштаб 1:50 000 зурагт 4 см зай бодит байдалд?`,'2 км',['200 м','20 км','4 км'],'4×50 000 см=200 000 см=2 км.');
+      case 2:return form===0?make(`Экватор дэлхийг ямар хагас бөмбөрцөгт хуваадаг вэ?`,'Хойд ба өмнөд',['Зүүн ба баруун','Эх газар ба далай','Халуун ба сэрүүн'],'Экватор хойд, өмнөд хагас бөмбөрцгийг зааглана.'):
+        form===1?make(`Гринвичийн голдожийн уртраг хэд вэ?`,'0°',['90°','180°','45°'],'Гринвичийн голдожийг 0° уртраг гэж авдаг.'):
+        form===2?make(`180° уртрагтай ойролцоо ямар шугам оршдог вэ?`,'Огноо солигдох шугам',['Экватор','Хойд туйлын тойрог','Гринвичийн голдож'],'Огноо солигдох шугам 180° уртрагтай ойролцоо.'):
+        make(`Өргөрөг юуг хэмждэг вэ?`,'Экватороос хойш, урагш өнцгийн зай',['Гринвичээс зүүн, баруун зай','Далайн гүн','Уулын өндөр'],'Өргөрөг экватороос хойд/өмнөд хэмжигдэнэ.');
+      case 3:return form===0?make(`Агаарын даралт хэмжих багаж?`,'Барометр',['Термометр','Гигрометр','Анемометр'],'Барометр агаарын даралтыг хэмжинэ.'):
+        form===1?make(`Агаарын температурыг хэмжих багаж?`,'Термометр',['Барометр','Анемометр','Флюгер'],'Термометр температурыг хэмжинэ.'):
+        form===2?make(`Салхины хурдыг хэмжих багаж?`,'Анемометр',['Барометр','Гигрометр','Термометр'],'Анемометр салхины хурдыг хэмжинэ.'):
+        make(`Агаарын чийгшлийг хэмжих багаж?`,'Гигрометр',['Барометр','Анемометр','Сейсмограф'],'Гигрометр чийгшлийг хэмжинэ.');
+      case 4:return form===0?make(`Уур амьсгалын олон жилийн дундаж төлөвийг юу гэдэг вэ?`,'Уур амьсгал',['Цаг агаар','Салхи','Хур тунадас'],'Уур амьсгал олон жилийн ажиглалтаар тодорхойлогдоно.'):
+        form===1?make(`Цаг агаарын богино хугацааны төлөвийг юу гэдэг вэ?`,'Цаг агаар',['Уур амьсгал','Биом','Өргөрөг'],'Цаг агаар нь тухайн үеийн атмосферийн төлөв.'):
+        form===2?make(`Дэлхийн гадаргын аль бүсэд нарны тусгал хамгийн эгц тусдаг вэ?`,'Экватор орчим',['Туйл орчим','Сэрүүн бүсийн хойд зах','Өмнөд туйл'],'Экватор орчим нарны тусгал жилийн турш харьцангуй эгц.'):
+        make(`Муссоны салхины онцлог?`,'Улирлаар чиглэлээ өөрчилдөг',['Жилийн турш нэг чиглэлтэй','Зөвхөн ууланд үүсдэг','Далайн ёроолд салхилдаг'],'Муссон улирлын даралтын ялгаанаас шалтгаалан чиглэлээ сольдог.');
+      case 5:return form===0?make(`Хүн амын нягтралыг хэрхэн тооцох вэ?`,'Хүн ам / нутаг дэвсгэрийн талбай',['Талбай / хүн ам','Төрөлт + нас баралт','Хүн ам × талбай'],'Нягтрал нь нэгж талбайд ногдох хүн ам.'):
+        form===1?make(`Нутаг дэвсгэр 200 км², хүн ам 40 000 бол нягтрал?`,'200 хүн/км²',['20 хүн/км²','400 хүн/км²','800 хүн/км²'],'40 000/200=200.'):
+        form===2?make(`Хотжилт гэж юуг хэлэх вэ?`,'Хотын хүн ам, хот суурины үүрэг нэмэгдэх үйл явц',['Хөдөө аж ахуй дангаар өсөх','Ой мод тэлэх','Далай тэлэх'],'Хотжилт нь хотын хүн ам, орон зайн өсөлттэй холбоотой.'):
+        make(`Хүн амын байгалийн өсөлтийг хэрхэн тооцох вэ?`,'Төрөлтөөс нас баралтыг хасна',['Нас баралтаас төрөлтийг хасна','Шилжилт хөдөлгөөнийг нэмнэ','Нягтралыг талбайд хуваана'],'Байгалийн өсөлт=төрөлт−нас баралт.');
+      case 6:return form===0?make(`Гол мөрний эх гэж юуг хэлэх вэ?`,'Гол эхлэн урсах газар',['Гол цутгах газар','Голын хамгийн өргөн хэсэг','Голын адаг'],'Эх нь голын урсгал эхэлдэг газар.'):
+        form===1?make(`Голын адаг гэж юуг хэлэх вэ?`,'Гол нуур, далай эсвэл өөр голд цутгах хэсэг',['Эх ундарга','Усны хагалбар','Голын эхний салаа'],'Адаг нь голын төгсгөл, цутгалын хэсэг.'):
+        form===2?make(`Мөсөн голоос эх авсан голын усны үндсэн эх үүсвэр?`,'Мөсний хайлсан ус',['Далайн түрлэг','Гүний халуун хий','Салхины чийг'],'Мөсөн голын хайлалт голыг тэжээнэ.'):
+        make(`Усны хагалбар гэж юу вэ?`,'Өөр өөр голын сав газрыг зааглах өндөрлөг шугам',['Голын хамгийн гүн хэсэг','Далайн эрэг','Нуурын төв'],'Усны хагалбар урсацын чиглэлийг зааглана.');
+      case 7:return form===0?make(`Дэлхийн гадаргын хамгийн том тектоник хавтан?`,'Номхон далайн хавтан',['Евразийн хавтан','Африкийн хавтан','Антарктидын хавтан'],'Номхон далайн хавтан талбайгаар хамгийн том.'):
+        form===1?make(`Газар хөдлөлтийн голомтын газрын гадарга дээрх цэг?`,'Эпицентр',['Гипоцентр','Магма','Кратер'],'Эпицентр нь голомтын дээрх гадаргын цэг.'):
+        form===2?make(`Галт уулын магма газрын гадаргад гарч ирэхэд юу гэж нэрлэдэг вэ?`,'Лава',['Лёсс','Морен','Шавар'],'Гадаргад гарсан магмыг лава гэдэг.'):
+        make(`Хавтангууд хоорондоо холдох заагт ямар үйл явц давамгайлах вэ?`,'Шинэ царцдас үүсэх',['Царцдас бүрэн алга болох','Хавтангууд түгжигдэх','Зөвхөн элэгдэл'],'Холдох заагт магма дээшилж шинэ царцдас үүсгэнэ.');
+      case 8:return form===0?make(`Цөлд хур тунадас ерөнхийдөө ямар байдаг вэ?`,'Бага',['Маш их','Жилийн турш тогтмол их','Зөвхөн цас орно'],'Цөл хуурайшилт, хур тунадас багатай.'):
+        form===1?make(`Тайгын бүсэд ямар ургамал зонхилох вэ?`,'Шилмүүст ой',['Саванна өвс','Халуун орны лиан','Кактус'],'Тайгт шилмүүст мод зонхилно.'):
+        form===2?make(`Саванна ямар уур амьсгалын бүсэд түгээмэл вэ?`,'Халуун орны улирлын чийглэг бүс',['Туйлын бүс','Сэрүүн далайн эрэг','Өндөр уулын мөсөн бүс'],'Саваннад бороотой ба хуурай улирал ялгарна.'):
+        make(`Тундрын ургамалжилтын онцлог?`,'Мод багатай, хөвд хаг зонхилно',['Өтгөн халуун орны ой','Өндөр модот тайга','Цөлийн кактус давамгай'],'Хүйтэн нөхцөлөөс мод ургах нь хязгаарлагдана.');
+      default:return form===0?make(`Газрын зургийн тэмдэглэгээний тайлбарыг юу гэдэг вэ?`,'Таних тэмдгийн хүснэгт',['Масштаб','Параллель','Голджийн шугам'],'Таних тэмдэг газрын зургийн тэмдгийг тайлбарлана.'):
+        form===1?make(`Газарзүйн мэдээллийн системийн товчлол?`,'ГМС (GIS)',['GPS','GDP','WHO'],'GIS нь газарзүйн мэдээллийн систем.'):
+        form===2?make(`GPS голчлон ямар мэдээлэл тогтоодог вэ?`,'Байршил',['Хөрсний хүчиллэг','Агаарын даралт','Далайн давсжилт'],'GPS хиймэл дагуулын дохиогоор байршил тогтооно.'):
+        make(`Байгаль орчны тогтвортой ашиглалт юуг зорьдог вэ?`,'Нөөцийг ирээдүйд хадгалан ашиглах',['Нөөцийг богино хугацаанд шавхах','Бохирдлыг нэмэх','Экосистемийг устгах'],'Тогтвортой хөгжил өнөө ба ирээдүйн хэрэгцээг тэнцвэржүүлнэ.');
+    }
+  }
+  case 'Түүх': {
+    const years=[1206,1227,1368,1636,1911,1921,1945,1961,1990,1992,2004,2011,2015,2020,2024,2026];
+    const y=years[n-1];
+    switch(family){
+      case 0:return form===0?make(`Их Монгол Улс байгуулагдсан он аль вэ?`,'1206',['1189','1227','1260'],'1206 онд Тэмүжинг Чингис хаанд өргөмжилсөн.'):
+        form===1?make(`Монголын эзэнт гүрнийг үндэслэгч хэн бэ?`,'Чингис хаан',['Өгэдэй хаан','Хубилай хаан','Мөнх хаан'],'Чингис хаан Их Монгол Улсыг байгуулсан.'):
+        form===2?make(`Чингис хааны дараа их хаан болсон хүн?`,'Өгэдэй хаан',['Зүчи','Хубилай','Мөнх'],'Өгэдэй 1229 онд их хаанд өргөмжлөгдсөн.'):
+        make(`Монголын эзэнт гүрний нийслэл Каракорумыг хөгжүүлсэн хаан?`,'Өгэдэй хаан',['Чингис хаан','Тогоонтөмөр','Лигдэн хаан'],'Өгэдэй хааны үед Хархорум нийслэл болон хөгжсөн.');
+      case 1:return form===0?make(`Монголын Юань улс мөхсөн он?`,'1368',['1206','1271','1405'],'1368 онд Мин улс Юанийг Хятадаас шахан гаргасан.'):
+        form===1?make(`Юань улсыг байгуулсан хаан?`,'Хубилай хаан',['Өгэдэй хаан','Мөнх хаан','Аригбөх'],'Хубилай 1271 онд Юань улсыг тунхагласан.'):
+        form===2?make(`Юань улсын төрийн төвлөрсөн засаглалын нэг гол төв аль хот байсан бэ?`,'Ханбалиг (Дайду)',['Самарканд','Багдад','Дели'],'Ханбалиг нь Юань улсын нийслэл байсан.'):
+        make(`Монголын эзэнт гүрний баруун хэсэгт тогтсон улсуудын нэг?`,'Алтан ордны улс',['Османы улс','Сафавын улс','Моголын эзэнт гүрэн'],'Алтан ордны улс нь Жүчийн угсааны улс байв.');
+      case 2:return form===0?make(`Манжийн эрхшээлд Монголын Халх хэдэн онд орсон гэж үздэг вэ?`,'1691',['1636','1757','1911'],'1691 оны Долоннуурын чуулганаар Халхын ноёд Манжид дагаар орсон.'):
+        form===1?make(`Өвөр Монгол Манжийн эрхшээлд орсон он?`,'1636',['1691','1757','1911'],'1636 онд Өвөр Монгол Манжид дагаар орсон.'):
+        form===2?make(`Монголын тусгаар тогтнолыг сэргээн тунхагласан он?`,'1911',['1905','1921','1945'],'1911 оны Үндэсний эрх чөлөөний хувьсгалын үр дүнд тусгаар тогтнолоо сэргээсэн.'):
+        make(`1911 оны хувьсгалын дараа Богд хаант Монгол Улсын хаан болсон хүн?`,'VIII Богд Жавзандамба хутагт',['Д.Сүхбаатар','Х.Чойбалсан','М.Ханддорж'],'VIII Богд Жавзандамба хаанд өргөмжлөгдсөн.');
+      case 3:return form===0?make(`Монголын Ардын хувьсгал ялсан он?`,'1921',['1911','1924','1940'],'1921 оны Ардын хувьсгалын үр дүнд шинэ засаг тогтсон.'):
+        form===1?make(`1921 оны хувьсгалын удирдагчдын нэг?`,'Д.Сүхбаатар',['Чингис хаан','Хубилай хаан','Мандухай сэцэн хатан'],'Д.Сүхбаатар хувьсгалын удирдагчдын нэг байсан.'):
+        form===2?make(`БНМАУ тунхаглагдсан он?`,'1924',['1921','1939','1945'],'1924 онд анхдугаар Үндсэн хууль баталж БНМАУ-ыг тунхагласан.'):
+        make(`Монгол Улсын анхны Үндсэн хууль батлагдсан он?`,'1924',['1911','1921','1940'],'Анхдугаар Үндсэн хууль 1924 онд батлагдсан.');
+      case 4:return form===0?make(`Дэлхийн II дайн дууссан он?`,'1945',['1939','1941','1950'],'Дэлхийн II дайн 1945 онд дууссан.'):
+        form===1?make(`НҮБ байгуулагдсан он?`,'1945',['1919','1939','1955'],'НҮБ 1945 онд байгуулагдсан.'):
+        form===2?make(`Монгол Улс НҮБ-д элссэн он?`,'1961',['1945','1950','1990'],'Монгол Улс 1961 онд НҮБ-ын гишүүн болсон.'):
+        make(`Монголын төрийн далбааны өнөөгийн загварыг баталсан он?`,'1992',['1924','1960','1989'],'1992 оны Үндсэн хуулийн дараа төрийн бэлгэдлийг шинэчилсэн.');
+      case 5:return form===0?make(`Монголын ардчилсан хөдөлгөөн өрнөсөн он?`,'1989',['1975','1992','2000'],'1989 оноос ардчилсан хөдөлгөөн идэвхжсэн.'):
+        form===1?make(`Монгол Улсад олон намын тогтолцоо бүрэлдэхэд гол нөлөө үзүүлсэн үйл явдал?`,'Ардчилсан өөрчлөлт',['Аж үйлдвэрийн хувьсгал','Их нүүдэл','Манжийн эрхшээл'],'1990 оны өөрчлөлтөөр олон намын тогтолцоо бүрэлдсэн.'):
+        form===2?make(`Монгол Улсын шинэ Үндсэн хууль батлагдсан он?`,'1992',['1990','1989','2000'],'Шинэ Үндсэн хууль 1992 оны нэгдүгээр сарын 13-нд батлагдсан.'):
+        make(`Монгол Улсын анхны чөлөөт олон намын сонгууль болсон он?`,'1990',['1984','1992','2004'],'1990 онд олон намын оролцоотой сонгууль болсон.');
+      case 6:return form===0?make(`Түүхэн эх сурвалжийн бичмэл төрөлд аль нь хамаарах вэ?`,'Захидал',['Зоос','Зэвсэг','Барилга'],'Захидал нь бичгийн эх сурвалж.'):
+        form===1?make(`Археологийн эх сурвалжид аль нь хамаарах вэ?`,'Эртний ваарны хэлтэрхий',['Домог','Аман хууч','Тууль'],'Эд өлгийн зүйл археологийн эх сурвалж болно.'):
+        form===2?make(`Аман түүхийн эх сурвалжийн жишээ?`,'Ахмадын дурсамж',['Зоосон мөнгө','Булшны эдлэл','Хадны зураг'],'Аман дурсамж нь аман түүхийн эх сурвалж.'):
+        make(`Түүхэн үйл явдлыг цаг хугацааны дарааллаар байрлуулахыг юу гэдэг вэ?`,'Он цагийн дараалал (хронологи)',['Археологи','Этнографи','Палеонтологи'],'Хронологи нь үйл явдлыг цаг хугацаагаар эрэмбэлнэ.');
+      case 7:return form===0?make(`Торгоны замын гол үүрэг?`,'Худалдаа, соёлын солилцоог холбох',['Зөвхөн цэргийн сургуулилалт','Далай тэнгисийг хатаах','Хөдөө аж ахуйг хориглох'],'Торгоны зам худалдаа, мэдлэг, соёлын солилцоог дэмжсэн.'):
+        form===1?make(`Торгоны замаар өргөн тархсан барааны нэг?`,'Торго',['Нүүрс','Пластик','Уран'], 'Торго нь замын нэртэй холбоотой чухал худалдааны бараа байсан.'):
+        form===2?make(`Эртний нүүдэлчдийн аж ахуйн гол хэлбэр?`,'Мал аж ахуй',['Далайн загас агнуур','Тариалан дангаараа','Үйлдвэрлэл'],'Нүүдэлчид мал аж ахуйд түшиглэж байв.'):
+        make(`Монголын эзэнт гүрний үед өртөөний тогтолцооны үндсэн зорилго?`,'Мэдээ, элчийг шуурхай дамжуулах',['Зөвхөн татвар хураах','Хил хаах','Худалдааг зогсоох'],'Өртөө нь холбоо, захиргааны мэдээлэл дамжуулахад үйлчилсэн.');
+      case 8:return form===0?make(`Түүх судлалд анхдагч эх сурвалж гэж юуг хэлэх вэ?`,'Үйл явдалтай нэг цаг үед бүтээгдсэн эх сурвалж',['Хожмын сурах бичиг','Орчин үеийн таамаг','Зохиомол кино'],'Анхдагч эх сурвалж үйл явдалтай шууд холбоотой.'):
+        form===1?make(`Түүхэн шалтгаан-үр дагаврын шинжилгээ юуг тогтоодог вэ?`,'Үйл явдал яагаад болж, ямар үр дүн гарсныг',['Зөвхөн газрын хэмжээг','Зөвхөн хүний насыг','Зөвхөн хэлний аялгыг'],'Шалтгаан ба үр дагаврын холбоог судална.'):
+        form===2?make(`Түүхэн баримтыг баталгаажуулахад аль арга зөв бэ?`,'Олон эх сурвалжийг харьцуулан шалгах',['Нэг цуурхалд итгэх','Огноог таах','Зөвхөн гарчиг унших'],'Эх сурвалж хоорондын тулгалт найдвартай байдлыг нэмэгдүүлнэ.'):
+        make(`Түүхэн газрын зураг юуг харуулахад ашиглагддаг вэ?`,'Өнгөрсөн үеийн нутаг дэвсгэр, үйл явдлын байршил',['Зөвхөн өнөөгийн цаг агаар','Хүний цусны бүлэг','Химийн урвал'],'Түүхэн зураг орон зайн өөрчлөлт, үйл явдлыг харуулна.');
+      default:return form===0?make(`Түүхэн он ${y} нь аль зуунд хамаарах вэ?`,String(Math.ceil(y/100))+'-р зуун',[String(Math.floor(y/100))+'-р зуун',String(Math.ceil(y/10))+'-р зуун','XXI-р зуун'],'Зууныг олохдоо оныг 100-д хувааж дээш бүхэлчилнэ.'):
+        form===1?make(`${y} оноос ${y+10} он хүртэл хэдэн жил өнгөрөх вэ?`,'10 жил',['5 жил','20 жил','100 жил'],'Хожуу оноос эхний оныг хасна.'):
+        form===2?make(`Нэг зуун хэдэн жилтэй тэнцүү вэ?`,'100 жил',['10 жил','50 жил','1000 жил'],'Нэг зуун 100 жилийг хамарна.'):
+        make(`МЭӨ он тоололд тоо ихсэх тусам цаг хугацаа аль чиглэлд шилжих вэ?`,'Өнгөрсөн рүү',['Ирээдүй рүү','Өнөөдөр рүү','Цаг хугацаа өөрчлөгдөхгүй'],'МЭӨ тоололд он цагийн тоо өсөх тусам эрт үе болно.');
+    }
+  }
+  case 'Нийгэм': {
+    const x=n+2;
+    switch(family){
+      case 0:return form===0?make(`Нийгэмшил гэж юуг хэлэх вэ?`,'Нийгмийн хэм хэмжээ, үнэт зүйлийг эзэмших үйл явц',['Зөвхөн биологийн өсөлт','Цаг агаарын өөрчлөлт','Зөвхөн үйлдвэрлэл'],'Нийгэмшлээр хүн нийгмийн дүрэм, үнэт зүйлийг сурдаг.'):
+        form===1?make(`Нийгэмшлийн анхдагч орчин аль вэ?`,'Гэр бүл',['Ажлын байр','Улс төрийн нам','Олон улсын байгууллага'],'Гэр бүл анхдагч нийгэмшлийн чухал орчин.'):
+        form===2?make(`Нийгмийн статус гэж юу вэ?`,'Нийгэмд эзлэх байр суурь',['Хүний өндөр','Орлогын дан ганц хэмжээ','Газарзүйн байршил'],'Статус нь нийгмийн байр суурийг илэрхийлнэ.'):
+        make(`Нийгмийн үүрэг гэж юуг хэлэх вэ?`,'Статустай холбоотой хүлээгдэж буй зан үйл',['Хүний биологийн нас','Хувийн эд хөрөнгө','Уур амьсгал'],'Үүрэг нь тухайн байр сууринд тохирох зан үйлийн хүлээлт.');
+      case 1:return form===0?make(`Ардчиллын үндсэн зарчмын нэг?`,'Иргэдийн улс төрийн оролцоо',['Нэг хүний хязгааргүй эрх мэдэл','Сонгуулийг хориглох','Хэвлэлийг хаах'],'Ардчилал иргэдийн оролцоо, эрх чөлөөнд тулгуурлана.'):
+        form===1?make(`Хууль дээдлэх зарчим юуг илэрхийлэх вэ?`,'Хүн бүр хуульд захирагдах',['Зөвхөн иргэд хуульд захирагдах','Албан тушаалтан хуульд үл захирагдах','Хууль сонголттой байх'],'Хууль дээдлэхэд төр, иргэн адил хуульд захирагдана.'):
+        form===2?make(`Төрийн эрх мэдлийг хуваарилах гол зорилго?`,'Эрх мэдлийг төвлөрүүлэхээс сэргийлэх',['Сонгуулийг цуцлах','Шүүхийг татан буулгах','Иргэдийн оролцоог хориглох'],'Хуваарилалт нь харилцан хяналт, тэнцвэр бий болгоно.'):
+        make(`Иргэний нийгмийн байгууллагын жишээ?`,'Төрийн бус байгууллага',['Яам','Шүүх','Засгийн газар'],'ТББ нь төрөөс хараат бус иргэний нийгмийн нэг хэсэг.');
+      case 2:return form===0?make(`Эрэлт гэж юу вэ?`,'Хэрэглэгчийн худалдан авах хүсэл ба чадвар',['Үйлдвэрлэгчийн нийлүүлэх хэмжээ','Татварын хувь','Нийт хүн ам'],'Эрэлт нь тодорхой үнээр худалдан авах хүсэл, чадвар.'):
+        form===1?make(`Үнэ өсөхөд бусад нөхцөл тогтмол үед эрэлтийн хэмжээ ерөнхийдөө яах вэ?`,'Буурна',['Өснө','Өөрчлөгдөхгүй','Тэг болно'],'Эрэлтийн хууль: үнэ өсөхөд эрэлтийн хэмжээ буурна.'):
+        form===2?make(`Нийлүүлэлт гэж юу вэ?`,'Үйлдвэрлэгчийн зах зээлд санал болгох хэмжээ',['Хэрэглэгчийн хүсэл','Төрөлтийн түвшин','Хүн амын нягтрал'],'Нийлүүлэлт үйлдвэрлэгчийн борлуулахад бэлэн хэмжээ.'):
+        make(`Өрсөлдөөнт зах зээлд үнэ өсөхөд нийлүүлэлтийн хэмжээ ерөнхийдөө?`,'Өснө',['Буурна','Тэг болно','Өөрчлөгдөхгүй'],'Үнэ өсөх нь үйлдвэрлэгчдэд нийлүүлэлтийг нэмэх урамшуулал болдог.');
+      case 3:return form===0?make(`Инфляци гэж юу вэ?`,'Үнийн ерөнхий түвшин тогтвортой өсөх',['Ажилгүйдэл тэг болох','Барааны үнэ бүгд буурах','Мөнгөний нийлүүлэлт тэг болох'],'Инфляци нь үнийн ерөнхий түвшний өсөлт.'):
+        form===1?make(`Ажилгүйдлийн түвшинг тооцоход аль бүлгийг ажиллах хүчний тоонд оруулах вэ?`,'Ажилтай болон ажил хайж буй хүмүүс',['Зөвхөн сурагчид','Тэтгэвэрт гарсан бүх хүн','Ажил хайхгүй хүмүүс'],'Ажиллах хүч нь ажилтай болон ажил идэвхтэй хайж буй хүмүүс.'):
+        form===2?make(`ДНБ юуг хэмждэг вэ?`,'Тухайн хугацаанд улсад үйлдвэрлэсэн эцсийн бараа, үйлчилгээний үнэ цэнэ',['Зөвхөн экспортын жин','Хүн амын тоо','Улсын газар нутгийн хэмжээ'],'ДНБ нь дотоодын эцсийн үйлдвэрлэлийн зах зээлийн үнэ цэнэ.'):
+        make(`Төсвийн алдагдал хэзээ үүсэх вэ?`,'Зардал орлогоос давсан үед',['Орлого зардлаас давсан үед','Орлого зардалтай тэнцэхэд','Татвар тэг үед'],'Төсвийн алдагдал=зардал−орлого эерэг байх.');
+      case 4:return form===0?make(`Хүний үндсэн эрхийн жишээ?`,'Үзэл бодлоо илэрхийлэх эрх',['Бусдын эрхийг зөрчих эрх','Хууль зөрчих эрх','Албадан хөдөлмөрлүүлэх эрх'],'Үзэл бодлоо илэрхийлэх нь хүний үндсэн эрх.'):
+        form===1?make(`Хүүхдийн эрхийг хамгаалах үндсэн зарчмын нэг?`,'Хүүхдийн дээд ашиг сонирхлыг нэн тэргүүнд тавих',['Хүүхдийн үзэл бодлыг үл тоох','Боловсролыг хориглох','Ялгаварлан гадуурхах'],'Хүүхдийн эрхийн конвенцын гол зарчим.'):
+        form===2?make(`Ялгаварлан гадуурхалт гэж юу вэ?`,'Хүнийг шинж байдлаар нь үндэслэлгүй ялгаатай хандах',['Бүгдэд тэгш хандах','Хууль хэрэгжүүлэх','Санал өгөх'],'Ялгаварлан гадуурхалт тэгш эрхийг зөрчинө.'):
+        make(`Хууль ёсны эрх зүйн хамгаалалтыг хаанаас эрж хайх вэ?`,'Хууль, шүүхийн байгууллагаас',['Цуурхлаас','Сошиал санал асуулгаас дангаар','Санамсаргүй таамгаас'],'Эрх зүйн асуудлыг хууль, эрх бүхий байгууллагаар шийдвэрлүүлнэ.');
+      case 5:return form===0?make(`Сонгуулийн нууц санал хураалтын зорилго?`,'Сонгогчийн сонголтыг хамгаалах',['Саналын хуудсыг ил болгох','Сонгогчийн тоог бууруулах','Сонгуулийг зогсоох'],'Нууц санал нь дарамт, нөлөөллөөс хамгаална.'):
+        form===1?make(`Иргэдийн шууд оролцооны хэлбэрийн нэг?`,'Санал асуулга',['Зөвхөн тушаал','Албадан шийдвэр','Нууц гэрээ'],'Санал асуулгаар иргэд тодорхой асуудлаар байр сууриа илэрхийлнэ.'):
+        form===2?make(`Орон нутгийн өөрөө удирдах байгууллагын жишээ?`,'Иргэдийн Төлөөлөгчдийн Хурал',['Улсын дээд шүүх','Гадаад хэргийн яам','Төв банк'],'ИТХ нь орон нутгийн өөрөө удирдах байгууллага.'):
+        make(`Ил тод байдал төрийн үйл ажиллагаанд ямар ач холбогдолтой вэ?`,'Хариуцлага, хяналтыг нэмэгдүүлэх',['Мэдээллийг нуух','Иргэдийн оролцоог бууруулах','Хуулийг хүчингүй болгох'],'Ил тод байдал олон нийтийн хяналтыг дэмжинэ.');
+      case 6:return form===0?make(`Соёлын хэм хэмжээ гэж юу вэ?`,'Нийгэмд зөвшөөрөгдсөн зан үйлийн дүрэм',['Биологийн ген','Цаг уурын бүс','Эдийн засгийн үнэ'],'Хэм хэмжээ нь зан үйлийг чиглүүлдэг нийтлэг дүрэм.'):
+        form===1?make(`Соёлын материаллаг бүрэлдэхүүний жишээ?`,'Барилга байгууламж',['Итгэл үнэмшил','Ёс заншил','Хэлний дүрэм'],'Материаллаг соёл биет зүйлсийг хамарна.'):
+        form===2?make(`Соёлын биет бус өвийн жишээ?`,'Ардын аман уламжлал',['Үйлдвэрийн машин','Гүүр','Автомашин'],'Аман уламжлал нь биет бус соёлын өв.'):
+        make(`Соёлын олон янз байдлыг хүндэтгэх нь юуг дэмждэг вэ?`,'Харилцан ойлголцол, тэгш оролцоо',['Ялгаварлал','Хүчирхийлэл','Хаалттай байдал'],'Соёлын ялгааг хүндэтгэх нь нийгмийн эв нэгдлийг дэмжинэ.');
+      case 7:return form===0?make(`Нийгмийн давхраажилт гэж юу вэ?`,'Нөөц, эрх мэдэл, нэр хүндийн ялгаатай хуваарилалт',['Хүн амын насны бүтэц','Цаг агаарын ангилал','Хэлний аялга'],'Давхраажилт нь нийгмийн бүлгүүдийн тэгш бус байрлалыг илэрхийлнэ.'):
+        form===1?make(`Нийгмийн хөдөлгөөнт байдлын жишээ?`,'Ажил мэргэжлээрээ ахиж дэвших',['Нэг газарт хөдөлгөөнгүй байх','Цаг агаар солигдох','Хүн амын тоо өөрчлөгдөх'],'Нийгмийн хөдөлгөөнт байдал нь байр суурийн өөрчлөлт.'):
+        form===2?make(`Босоо хөдөлгөөнт байдал гэж юу вэ?`,'Нийгмийн байр суурь дээшлэх эсвэл буурах',['Ижил түвшний ажил солих','Хот дотор шилжих','Хэл сурах'],'Босоо хөдөлгөөн статусын шатлалд өөрчлөлт оруулна.'):
+        make(`Ядуурлыг бууруулах бодлогын нэг жишээ?`,'Боловсрол, ур чадварын хүртээмжийг нэмэх',['Боловсролыг хаах','Ажил эрхлэлтийг хориглох','Нийгмийн үйлчилгээг бууруулах'],'Боловсрол, ур чадвар хөдөлмөр эрхлэлтийг дэмжинэ.');
+      case 8:return form===0?make(`Нийгмийн судалгаанд түүвэр гэж юу вэ?`,'Нийт олонлогийг төлөөлөхөөр сонгосон хэсэг',['Судалгааны дүгнэлт','Асуулгын гарчиг','Судлаачийн таамаг'],'Түүвэр нь нийт олонлогийн төлөөлөх хэсэг.'):
+        form===1?make(`Асуулгын хаалттай асуултын онцлог?`,'Хариултын сонголт урьдчилан өгөгдсөн',['Зөвхөн урт эсээ бичнэ','Асуултгүй','Зөвхөн зурагтай'],'Хаалттай асуулт тогтсон хариултын сонголттой.'):
+        form===2?make(`Корреляци юуг илэрхийлдэг вэ?`,'Хоёр хувьсагчийн статистик хамаарал',['Шалтгааныг заавал батлах','Хувьсагчийн нэр','Судалгааны хугацаа'],'Корреляци нь хамаарлын чиглэл, хүчийг илэрхийлнэ; шалтгааныг дангаар нотлохгүй.'):
+        make(`Судалгаанд ёс зүйн чухал шаардлага?`,'Оролцогчийн мэдээлэл, зөвшөөрлийг хамгаалах',['Нууц мэдээлэл тараах','Хуурамч үр дүн гаргах','Албадан оролцуулах'],'Судалгааны ёс зүй оролцогчийн эрх, нууцлалыг хамгаална.');
+      default:return form===0?make(`Татварын үндсэн зориулалтын нэг?`,'Нийтийн үйлчилгээ, төсвийг санхүүжүүлэх',['Хувийн ашгийг баталгаажуулах','Мөнгө хэвлэх','Экспортыг хориглох'],'Татвар улсын төсвийн орлогын эх үүсвэр.'):
+        form===1?make(`Нийгмийн даатгалын зорилго?`,'Нийгмийн эрсдэлийн үед хамгаалалт үзүүлэх',['Зөвхөн хэрэглээг нэмэх','Үнэ тогтоох','Гадаад худалдааг хориглох'],'Даатгал нь эрсдэлийн үед орлогын хамгаалалт үзүүлнэ.'):
+        form===2?make(`Тогтвортой хөгжлийн гурван тулгуурын нэг?`,'Байгаль орчны хамгаалал',['Зөвхөн цэргийн өсөлт','Зөвхөн хэрэглээ','Хүн амын бууралт'],'Тогтвортой хөгжил эдийн засаг, нийгэм, байгаль орчныг хамарна.'):
+        make(`Хэрэглэгчийн эрхийн нэг жишээ?`,'Аюулгүй, үнэн зөв мэдээлэлтэй бараа авах',['Хуурамч мэдээлэл авах','Гэмтэлтэй барааг заавал авах','Үнэ нуухыг зөвшөөрөх'],'Хэрэглэгч үнэн зөв мэдээлэл, аюулгүй байдлын эрхтэй.');
+    }
+  }
+  case 'Монгол хэл': {
+    const words=[['гүйх','үйл үг'],['ногоон','тэмдэг нэр'],['сурагч','нэр үг'],['маш','дайвар үг'],['тав','тооны нэр'],['би','төлөөний үг'],['унших','үйл үг'],['өргөн','тэмдэг нэр'],['ном','нэр үг'],['өчигдөр','дайвар үг'],['гурав','тооны нэр'],['тэд','төлөөний үг'],['бичих','үйл үг'],['дулаан','тэмдэг нэр'],['гол','нэр үг'],['түргэн','дайвар үг']];
+    const w=words[n-1];
+    switch(family){
+      case 0:return form===0?make(`“${w[0]}” үг аймгийн аль хэсэгт хамаарах вэ?`,w[1],['Нэр үг','Тэмдэг нэр','Үйл үг'].filter(z=>z!==w[1]).concat(['Холбоос үг']).slice(0,3),'Үгийн аймгийг утга, хэлзүйн шинжээр нь тодорхойлно.'):
+        form===1?make(`“${w[0]}” үгийг өгүүлбэрт голлон ямар үүргээр хэрэглэх вэ?`,w[1]==='үйл үг'?'Өгүүлэхүүн':w[1]==='нэр үг'?'Өгүүлэгдэхүүн эсвэл тусагдахуун':w[1]==='тэмдэг нэр'?'Тодотгол':'Өгүүлбэрийн утга тодруулах',['Өгүүлэгдэхүүн дандаа','Зөвхөн холбоос','Үргэлж тусагдахуун'],'Үгийн аймаг ба өгүүлбэрзүйн үүрэг нь өгүүлбэрийн бүтцээс хамаарна.'):
+        form===2?make(`“${w[0]}” үгийг зөв хэрэглэсэн өгүүлбэрийг сонго.`,w[1]==='үйл үг'?`Хүүхэд ${w[0]} дуртай.`:w[1]==='нэр үг'?`Ширээн дээр ${w[0]} байна.`:w[1]==='тэмдэг нэр'?`Тэнгэр ${w[0]} харагдана.`:`Тэр ${w[0]} ирэв.`,['Өгүүлбэрт утгагүй байрлуулсан.','Үгийн хэлбэрийг буруу залгасан.','Үгийг давхардуулсан.'],'Үгийг утга, хэлзүйн үүрэгт нь тохируулан хэрэглэнэ.'):
+        make(`“${w[0]}” үгийн утгыг зөв тодорхойлсон хувилбар?`,w[1],['Зөвхөн авиаг дуурайсан үг','Холбоос үг','Дуурайх үг'],'Үгийн аймаг нь үгийн утга, хэлзүйн шинжийг илтгэнэ.');
+      case 1:{const pairs=[['хариуцлага','хариуцлагаа','харюуцлага'],['боловсрол','боловсрол','боловсролл'],['төлөвлөгөө','төлөвлөгөө','төлөвлөгө'],['байгууллага','байгууллага','байгуулалга'],['мэдээлэл','мэдээлэл','мэдээлэлл'],['хөгжил','хөгжил','хөгжилл'],['судалгаа','судалгаа','судлага'],['нийгэм','нийгэм','нийгэмм'],['уламжлал','уламжлал','уламжлалл'],['ирээдүй','ирээдүй','ирээдү']];const p=pairs[(n-1)%pairs.length];return form===0?make(`Зөв бичсэн хувилбарыг сонго.`,p[1],[p[2],p[1]+'а','харюуцлага'],'Зөв бичлэгийг журамласан бичгийн дүрмээр тогтооно.'):
+        form===1?make(`“${p[0]}” үгийн зөв бичлэг аль вэ?`,p[1],[p[2],p[1]+'ы',p[0]+'ь'],'Үгийн язгуур, нөхцөлийг зөв бичнэ.'):
+        form===2?make(`Алдаатай бичсэн хувилбарыг ол.`,p[2],[p[1],p[0],p[1]+'тай'],'Алдаатай хувилбарт үсгийн илүүдэл эсвэл орхигдол байна.'):
+        make(`“${p[0]}” үгийг зөв бичихэд аль хэлбэрийг баримтлах вэ?`,p[1],[p[2],p[0]+'н',p[0]+'л'],'Зөв бичгийн тольд буй үндсэн хэлбэрийг баримтална.');}
+      case 2:{const syn=[['сайхан','гоё'],['түргэн','хурдан'],['ухаантай','сэргэлэн'],['зоригтой','баатарлаг'],['энэрэнгүй','өрөвч'],['цэвэр','ариун'],['өргөн','дэлгэр'],['баяртай','хөгжилтэй'],['чухал','ач холбогдолтой'],['тод','илэрхий'],['амар','хялбар'],['үнэн','бодит'],['хичээнгүй','шаргуу'],['нам гүм','тайван'],['эрдэмтэй','мэдлэгтэй'],['нөхөрсөг','найрсаг']];const p=syn[n-1];return form===0?make(`“${p[0]}” үгийн ойролцоо утгыг сонго.`,p[1],['эсрэг утга','хамааралгүй үг','авиа дуурайх үг'],'Ойролцоо утгатай үгс утгын хувьд төстэй.'):
+        form===1?make(`“${p[1]}” үгтэй ойролцоо утгатай үгийг сонго.`,p[0],['эсрэг утгатай үг','хамааралгүй үг','холбоос үг'],'Ойролцоо утгатай үгсийг утгаар нь харьцуулна.'):
+        form===2?make(`“${p[0]}” гэдэг үгийн утгын тайлбарыг сонго.`,p[1],['эсрэг утга','холбоосын утга','авианы нэр'],'Үгийн утгыг ижил санаа илэрхийлэх үгээр тайлбарлаж болно.'):
+        make(`Дараах хосын ойролцоо утгатай нь аль вэ: ${p[0]} — ?`,p[1],['эсрэг утга','ижил бичлэгтэй өөр утга','авиа дуурайх үг'],'Энэ хос үгс ойролцоо утгатай.');}
+      case 3:{const pairs=[['өндөр','нам'],['халуун','хүйтэн'],['гэрэл','харанхуй'],['өргөн','нарийн'],['эрт','орой'],['үнэн','худал'],['их','бага'],['хурдан','удаан'],['амьд','үхмэл'],['нээлттэй','хаалттай'],['шинэ','хуучин'],['хүнд','хөнгөн'],['ойр','хол'],['баян','ядуу'],['зоригтой','хулчгар'],['цэвэр','бохир']];const p=pairs[n-1];return form===0?make(`“${p[0]}” үгийн эсрэг утгыг сонго.`,p[1],['ойролцоо утга','ижил утга','холбоос үг'],'Эсрэг утгатай үгс харилцан эсрэг санаа илэрхийлнэ.'):
+        form===1?make(`“${p[1]}” үгийн эсрэг утга?`,p[0],['ойролцоо утга','ижил утга','дуурайх үг'],'Эсрэг утгатай үгсийн утга харилцан эсрэг.'):
+        form===2?make(`Аль хос нь эсрэг утгатай вэ?`,`${p[0]} — ${p[1]}`,['ном — дэвтэр','ширээ — сандал','ус — гол'],'Хосын хоёр үг утгын эсрэгцэлтэй.'):
+        make(`“${p[0]}” ба “${p[1]}” үгийн утгын харьцаа?`,'Эсрэг утгатай',['Ойролцоо утгатай','Ижил бичлэгтэй','Холбоо үг'],'Эдгээр нь эсрэг утгатай үгс.');}
+      case 4:return form===0?make(`“ном” гэдэг үгэнд харьяалахын тийн ялгалын нөхцөл залгасан хэлбэр?`,'номын',['номд','номоос','номоор'],'Харьяалахын тийн ялгал -ын/-ийн зэрэг нөхцөлөөр илэрнэ.'):
+        form===1?make(`“сургууль” гэдэг үгэнд өгөх-оршихын тийн ялгал залгасан хэлбэр?`,'сургуульд',['сургуулийн','сургуулиас','сургуулиар'],'Өгөх-оршихын тийн ялгал -д/-т нөхцөлтэй.'):
+        form===2?make(`“хот” гэдэг үгэнд гарахын тийн ялгал залгасан хэлбэр?`,'хотоос',['хотын','хотод','хотоор'],'Гарахын тийн ялгал -аас/-ээс/-оос/-өөс.'):
+        make(`“үзэг” гэдэг үгэнд үйлдэхийн тийн ялгал залгасан хэлбэр?`,'үзгээр',['үзгийн','үзэгт','үзгээс'],'Үйлдэхийн тийн ялгал -аар/-ээр/-оор/-өөр.');
+      case 5:return form===0?make(`“Сурагч ном уншив.” өгүүлбэрийн өгүүлэгдэхүүн аль вэ?`,'Сурагч',['ном','уншив','өгүүлбэр'],'Өгүүлэгдэхүүн нь үйлдэгчийг нэрлэж байна.'):
+        form===1?make(`“Ээж хоол хийлээ.” өгүүлбэрийн өгүүлэхүүн?`,'хийлээ',['Ээж','хоол','ээж хоол'],'Өгүүлэхүүн нь өгүүлбэрт болсон үйл явдлыг илтгэнэ.'):
+        form===2?make(`“Би сонирхолтой ном уншлаа.” өгүүлбэрийн тодотгол?`,'сонирхолтой',['Би','ном','уншлаа'],'Тодотгол нь нэр үгийн шинжийг тодруулна.'):
+        make(`“Багш сурагчдад даалгавар өгөв.” өгүүлбэрийн тусагдахуун?`,'даалгавар',['Багш','сурагчдад','өгөв'],'Тусагдахуун нь үйлдэлд өртөж буй зүйлийг заана.');
+      case 6:return form===0?make(`Асуух өгүүлбэрийн төгсгөлд ямар тэмдэг тавих вэ?`,'Асуултын тэмдэг (?)',['Цэг (.)','Таслал (,)','Цэгтэй таслал (;)'],'Асуух өгүүлбэр асуултын тэмдгээр төгсөнө.'):
+        form===1?make(`Жагсаасан нэгжүүдийг тусгаарлахад түгээмэл хэрэглэх тэмдэг?`,'Таслал (,)',['Асуултын тэмдэг (?)','Хашилт (“ ”)','Зураас (—)'],'Жагсаалтын зэрэгцсэн гишүүдийг таслалаар тусгаарлана.'):
+        form===2?make(`Шууд эшлэл, хүний хэлсэн үгийг тэмдэглэхэд аль тэмдэг хэрэглэдэг вэ?`,'Хашилт (“ ”)',['Хаалт ( )','Цэгтэй таслал (;)','Таслал (,)'],'Шууд эшлэлд хашилт хэрэглэнэ.'):
+        make(`Өгүүлбэрийн төгсгөлд ердийн мэдэгдлийг илэрхийлэхэд ямар тэмдэг тавих вэ?`,'Цэг (.)',['Асуултын тэмдэг (?)','Анхаарлын тэмдэг (!)','Таслал (,)'],'Мэдэгдэх өгүүлбэр цэгээр төгсөнө.');
+      case 7:return form===0?make(`“гар хөл” гэх мэт утгын холбоотой хоёр үг нийлж нэг ойлголт илэрхийлбэл ямар нэгж вэ?`,'Холбоо үг',['Дан үг','Авиалбар','Нөхцөл'],'Хоёр ба түүнээс олон үг утгын холбоонд орж холбоо үг үүсгэнэ.'):
+        form===1?make(`“цагаан сар” нь ямар утгын нэгж вэ?`,'Холбоо үг',['Дан авиа','Үйл үгийн цаг','Тийн ялгал'],'Хоёр үг нийлж нэг ойлголт илэрхийлнэ.'):
+        form===2?make(`“номын сан” холбоо үгийн гол цөм үг аль вэ?`,'сан',['номын','хоёулаа нөхцөл','аль нь ч биш'],'Гол цөм нь холбоо үгийн үндсэн утгыг тодорхойлно.'):
+        make(`Холбоо үг үүсэхэд үгс ямар харилцаанд орох вэ?`,'Утга, хэлзүйн холбоонд',['Заавал ижил авиатай','Заавал эсрэг утгатай','Зөвхөн тоогоор холбогдох'],'Холбоо үг нь үгсийн утга, хэлзүйн холбоогоор бүтнэ.');
+      case 8:return form===0?make(`Зүйр цэцэн үгийн гол шинж?`,'Сургамж, амьдралын туршлага илэрхийлдэг',['Зөвхөн тоо жагсаадаг','Заавал асуулт байдаг','Зөвхөн нэр томьёо агуулдаг'],'Зүйр цэцэн үг ардын ухаан, сургамжийг товч илэрхийлнэ.'):
+        form===1?make(`Уран зохиолд хүний зан чанарыг шууд бус, үйлдлээр нь харуулах аргыг юу гэдэг вэ?`,'Дүрийн үйлдлээр тодруулах',['Хэтрүүлэл','Адилтгал','Толгой холбох'],'Дүрийн зан чанар үйлдэл, яриагаар илэрч болно.'):
+        form===2?make(`“Мөнгөн сар” гэх мэтээр нэг зүйлийг өөр зүйлтэй зүйрлэн дүрслэхэд аль арга хэрэглэсэн бэ?`,'Адилтгал',['Хэтрүүлэл','Ёгтлол','Давталт'],'Адилтгал нь төстэй шинжээр нь харьцуулна.'):
+        make(`“Уул шиг их ажил” гэх мэт хэмжээг зориуд өсгөн дүрслэх арга?`,'Хэтрүүлэл',['Адилтгал','Төлөөлөл','Ёгтлол'],'Хэтрүүлэл нь шинжийг бодит хэмжээнээс давуулан дүрсэлнэ.');
+      default:return form===0?make(`Эхийн гол санаа гэж юуг хэлэх вэ?`,'Зохиогчийн илэрхийлэх үндсэн санаа',['Эхийн хамгийн урт өгүүлбэр','Зөвхөн гарчиг','Тэмдэгтийн тоо'],'Гол санаа нь эхийн үндсэн агуулгыг нэгтгэнэ.'):
+        form===1?make(`Тайлбарласан эхийн гол зорилго?`,'Мэдээлэл, ойлголтыг тайлбарлан хүргэх',['Зөвхөн үйл явдал зохиох','Зөвхөн дүр бүтээх','Заавал шүлэглэх'],'Тайлбарласан эх ойлголтыг баримт, тайлбараар ойлгуулна.'):
+        form===2?make(`Эхийн уялдаа холбоог хангахад аль нь чухал вэ?`,'Холбоос үг, утгын дараалал',['Санамсаргүй үгийн жагсаалт','Сэдэв солих','Өгүүлбэрийг таслах'],'Утгын дараалал ба холбоос нь эхийн нэгдмэл байдлыг бүрдүүлнэ.'):
+        make(`Эсээний дүгнэлтийн хэсэгт юу хийх нь тохиромжтой вэ?`,'Гол санааг нэгтгэн дүгнэх',['Шинэ сэдэв эхлүүлэх','Гарчгийг давтах төдий','Баримтыг тайлбаргүй жагсаах'],'Дүгнэлтэд үндсэн санааг нэгтгэж, эцсийн байр сууриа илэрхийлнэ.');
+    }
+  }
+  case 'Англи хэл': {
+    const verbs=[['study','studies','studied'],['watch','watches','watched'],['carry','carries','carried'],['write','writes','wrote'],['go','goes','went'],['teach','teaches','taught'],['play','plays','played'],['make','makes','made'],['read','reads','read'],['buy','buys','bought'],['visit','visits','visited'],['speak','speaks','spoke'],['have','has','had'],['do','does','did'],['take','takes','took'],['learn','learns','learned']];
+    const v=verbs[n-1];
+    switch(family){
+      case 0:return form===0?make(`Choose the correct form: She ___ English every day.`,v[1],[v[0],v[2],v[0]+'ing'],'Present Simple-ийн гуравдугаар биеийн ганц тоонд -s/-es хэрэглэнэ.'):
+        form===1?make(`Choose the past simple form of “${v[0]}”.`,v[2],[v[0],v[1],v[0]+'ing'],'Past Simple нь үйлдэл өнгөрсөнд болсныг илэрхийлнэ.'):
+        form===2?make(`Complete: Yesterday, they ___ the museum.`,v[2],[v[0],v[1],v[0]+'ing'],'Yesterday нь Past Simple хэрэглэх дохио.'):
+        make(`Choose the correct sentence.`,`He ${v[1]} after school.`,[`He ${v[0]} after school.`,`He ${v[2]} after school every day.`,`He ${v[0]}ing after school.`],'He/she/it-тэй Present Simple-д үйл үг -s/-es авна.');
+      case 1:{const vocab=[['rapid','quick'],['ancient','old'],['brave','courageous'],['tiny','small'],['begin','start'],['silent','quiet'],['clever','smart'],['assist','help'],['difficult','hard'],['purchase','buy'],['reply','answer'],['select','choose'],['finish','complete'],['safe','secure'],['famous','well-known'],['honest','truthful']];const p=vocab[n-1];return form===0?make(`Choose the synonym of “${p[0]}”.`,p[1],['opposite','unrelated','unclear'],'Synonym нь ойролцоо утгатай үг.'):
+        form===1?make(`Which word is closest in meaning to “${p[1]}”?`,p[0],['opposite','unrelated','unclear'],'The two words have similar meanings.'):
+        form===2?make(`“${p[0]}” is closest in meaning to:`,p[1],['the opposite','a number','a preposition'],'Choose the word with a similar meaning.'):
+        make(`Choose the best replacement for “${p[0]}” in a sentence.`,p[1],['opposite','unrelated','incorrect'],'A synonym can replace a word without changing the main meaning.');}
+      case 2:{const vocab=[['generous','selfish'],['ancient','modern'],['increase','decrease'],['accept','refuse'],['polite','rude'],['strong','weak'],['success','failure'],['arrive','depart'],['include','exclude'],['empty','full'],['noisy','quiet'],['victory','defeat'],['expand','shrink'],['optimistic','pessimistic'],['possible','impossible'],['borrow','lend']];const p=vocab[n-1];return form===0?make(`Choose the opposite of “${p[0]}”.`,p[1],['similar','related','same'],'Antonym нь эсрэг утгатай үг.'):
+        form===1?make(`Which word is an antonym of “${p[1]}”?`,p[0],['similar','related','same'],'The correct choice expresses the opposite meaning.'):
+        form===2?make(`“${p[0]}” and “${p[1]}” are:`,`opposites`,['synonyms','homophones','articles'],'They express contrasting meanings.'):
+        make(`Complete the pair: ${p[0]} : ${p[1]} = opposite : ___`,'meaning',['spelling','pronunciation','grammar'],'Antonyms are words with opposite meanings.');}
+      case 3:{const phrases=[['interested','in'],['good','at'],['afraid','of'],['depend','on'],['listen','to'],['wait','for'],['believe','in'],['different','from'],['proud','of'],['similar','to'],['apologise','for'],['arrive','at'],['belong','to'],['famous','for'],['responsible','for'],['keen','on']];const p=phrases[n-1];return form===0?make(`Choose the correct preposition: ${p[0]} ___`,p[1],['at','on','for'].filter(z=>z!==p[1]).slice(0,3),'Энэ үгтэй тогтмол хэрэглэгддэг угтвар үгийг сонгоно.'):
+        form===1?make(`Complete the phrase: “${p[0]} ___ something”.`,p[1],['at','on','for'].filter(z=>z!==p[1]).slice(0,3),'Англи хэлний тогтсон холбоо үгийг цээжлэх хэрэгтэй.'):
+        form===2?make(`Which preposition completes “${p[0]} ___”?`,p[1],['at','on','for'].filter(z=>z!==p[1]).slice(0,3),'The collocation requires this preposition.'):
+        make(`Choose the correct collocation.`,` ${p[0]} ${p[1]} `,[`${p[0]} at`,`${p[0]} on`,`${p[0]} by`],'The correct preposition forms a natural collocation.');}
+      case 4:return form===0?make(`Choose the correct article: ___ ${['apple','orange','umbrella','hour'][n%4]} is useful.`,`An`,['A','The','No article'],'An нь эгшиг авианы өмнө хэрэглэгдэнэ.'):
+        form===1?make(`Choose the correct article: ___ university is nearby.`,`A`,['An','The','No article'],'University нь /juː/ гийгүүлэгч авианаас эхэлдэг.'):
+        form===2?make(`Choose the correct article: I saw ___ honest person.`,`an`,['a','the','no article'],'Honest үгийн h дуудагддаггүй тул эгшиг авианаас эхэлнэ.'):
+        make(`Choose the correct article: ___ books on the table are mine.`,`The`,['A','An','No article'],'Тодорхой бүлэг номыг зааж байгаа тул the хэрэглэнэ.');
+      case 5:{const adj=[['interesting','more interesting'],['beautiful','more beautiful'],['careful','more careful'],['useful','more useful'],['expensive','more expensive'],['comfortable','more comfortable'],['important','more important'],['difficult','more difficult'],['popular','more popular'],['dangerous','more dangerous'],['creative','more creative'],['modern','more modern'],['patient','more patient'],['active','more active'],['reliable','more reliable'],['successful','more successful']][n-1];return form===0?make(`Choose the comparative form: This task is ___ than the last one.`,adj[1],[adj[0]+'er','most '+adj[0],'more '+adj[0]+'est'],'Урт тэмдэг нэрийн харьцуулсан зэрэгт more хэрэглэнэ.'):
+        form===1?make(`Which phrase compares two things correctly?`,`more ${adj[0]}`,['most '+adj[0],adj[0]+'est','the '+adj[0]],'Хоёр зүйлийг харьцуулахад comparative хэрэглэнэ.'):
+        form===2?make(`Complete: This is the ___ choice for our project.`,`most ${adj[0]}`,[`more ${adj[0]}`,adj[0]+'er','much '+adj[0]],'Дээд зэргийг the most + adjective хэлбэрээр үүсгэнэ.'):
+        make(`Choose the correct comparative sentence.`,`My plan is ${adj[1]} than yours.`,[`My plan is most ${adj[0]} than yours.`,`My plan is ${adj[0]}est than yours.`,`My plan is more ${adj[0]}est.`],'Comparative хэлбэрийн дараа than хэрэглэнэ.');}
+      case 6:return form===0?make(`Complete the second conditional: If I had more time, I ___ a new language.`,`would learn`,['will learn','learn','am learning'],'Second conditional: If + Past Simple, would + verb.'):
+        form===1?make(`Complete: If it rains tomorrow, we ___ at home.`,`will stay`,['would stayed','stays','stay yesterday'],'First conditional: If + Present Simple, will + verb.'):
+        form===2?make(`Complete: If she studies hard, she ___ the exam.`,`will pass`,['would passed','passes yesterday','passing'],'First conditional нь бодит боломжит ирээдүйг илэрхийлнэ.'):
+        make(`Choose the correct third conditional: If he had left earlier, he ___ the bus.`,`would have caught`,['will catch','would catch','caught'],'Third conditional: If + past perfect, would have + past participle.');
+      case 7:return form===0?make(`Choose the passive form: “They built the bridge.”`,`The bridge was built.`,['The bridge is build.','The bridge built them.','They were built the bridge.'],'Past Simple passive: was/were + past participle.'):
+        form===1?make(`Choose the passive form: “People speak English worldwide.”`,`English is spoken worldwide.`,['English speaks worldwide.','English was speak worldwide.','People are spoken English.'],'Present Simple passive: am/is/are + past participle.'):
+        form===2?make(`Choose the passive form: “The team will finish the project.”`,`The project will be finished.`,['The project will finished.','The project is finish.','The team will be finish.'],'Future passive: will be + past participle.'):
+        make(`Choose the passive form: “Someone has stolen my bag.”`,`My bag has been stolen.`,['My bag has stolen.','My bag was steal.','Someone has been stolen my bag.'],'Present Perfect passive: has/have been + past participle.');
+      case 8:return form===0?make(`Choose the past form of “${v[0]}”.`,v[2],[v[0],v[1],v[0]+'ing'],'Irregular болон regular үйл үгийн Past Simple хэлбэрийг зөв сонгоно.'):
+        form===1?make(`Choose the past participle of “${v[0]}”.`,v[2],[v[0],v[1],v[0]+'ing'],'Past participle нь perfect болон passive хэлбэрт хэрэглэгдэнэ.'):
+        form===2?make(`Complete: She has ___ her homework.`,v[2],[v[0],v[1],v[0]+'ing'],'Present Perfect: has + past participle.'):
+        make(`Complete: They ___ to the teacher yesterday.`,v[2],[v[0],v[1],v[0]+'ing'],'Yesterday нь өнгөрсөн цагийн хэлбэр шаардана.');
+      default:return form===0?make(`Choose the correct relative pronoun: The girl ___ won the prize is my sister.`,`who`,['which','where','when'],'Who нь хүнийг тодорхойлно.'):
+        form===1?make(`Choose the correct relative pronoun: This is the book ___ I bought.`,`which`,['who','where','when'],'Which нь эд зүйл, амьтныг тодорхойлно.'):
+        form===2?make(`Choose the correct question tag: You are ready, ___?`,`aren’t you`,['are you','isn’t it','don’t you'],'Эерэг өгүүлбэрийн tag question сөрөг байна.'):
+        make(`Choose the correct reported speech: He said, “I am tired.”`,`He said that he was tired.`,['He said that I am tired.','He says he tired.','He said that he is tiring.'],'Reported speech-д цаг ихэвчлэн нэг алхам ухарна.');
+    }
+  }
+  case 'Орос хэл': {
+    const nouns=['книга','школа','город','учитель','студент','музей','улица','окно','море','друг','семья','тетрадь','машина','дерево','письмо','врач'];
+    const noun=nouns[n-1];
+    switch(family){
+      case 0:return form===0?make(`Выберите множественное число слова «${noun}».`,noun==='окно'?'окна':noun==='море'?'моря':noun==='дерево'?'деревья':noun==='письмо'?'письма':noun==='учитель'?'учителя':noun==='друг'?'друзья':noun==='врач'?'врачи':noun==='город'?'города':noun==='студент'?'студенты':noun==='музей'?'музеи':noun==='тетрадь'?'тетради':noun==='семья'?'семьи':noun==='машина'?'машины':noun==='улица'?'улицы':noun==='школа'?'школы':'книги',['книг','книгой','книге'],'Орос хэлний нэр үгийн олон тооны хэлбэрийг зөв сонгоно.'):
+        form===1?make(`Определите род слова «${noun}».`,['книга','школа','улица','тетрадь','семья','машина'].includes(noun)?'женский':['окно','море','дерево','письмо'].includes(noun)?'средний':'мужской',['мужской','женский','средний'].filter(z=>z!==(['книга','школа','улица','тетрадь','семья','машина'].includes(noun)?'женский':['окно','море','дерево','письмо'].includes(noun)?'средний':'мужской')).concat(['общий']).slice(0,3),'Род существительного определяется по форме и словарной норме.'):
+        form===2?make(`Выберите правильное сочетание: «нет ___».`,noun==='книга'?'книги':noun==='школа'?'школы':noun==='город'?'города':noun==='учитель'?'учителя':noun==='студент'?'студента':noun==='музей'?'музея':noun==='улица'?'улицы':noun==='окно'?'окна':noun==='море'?'моря':noun==='друг'?'друга':noun==='семья'?'семьи':noun==='тетрадь'?'тетради':noun==='машина'?'машины':noun==='дерево'?'дерева':noun==='письмо'?'письма':'врача',['книгу','книга','книгой'],'После «нет» употребляется родительный падеж.'):
+        make(`Выберите правильное предложение со словом «${noun}».`,`Я вижу ${noun==='книга'?'книгу':noun==='школа'?'школу':noun==='улица'?'улицу':noun==='машина'?'машину':noun==='семья'?'семью':noun==='тетрадь'?'тетрадь':noun==='учитель'?'учителя':noun==='студент'?'студента':noun==='друг'?'друга':noun==='город'?'город':noun==='музей'?'музей':noun==='врач'?'врача':noun==='окно'?'окно':noun==='море'?'море':noun==='дерево'?'дерево':'письмо'}.`,['Я вижу книга.','Я вижу книге.','Я вижу книгой.'],'После «вижу» требуется винительный падеж.');
+      case 1:return form===0?make(`Антоним к слову «высокий»:`,`низкий`,['большой','длинный','широкий'],'Низкий — противоположное по значению слово.'):
+        form===1?make(`Антоним к слову «быстрый»:`,`медленный`,['скорый','ловкий','ранний'],'Медленный противоположен быстрому.'):
+        form===2?make(`Антоним к слову «тёплый»:`,`холодный`,['горячий','мягкий','светлый'],'Холодный — антоним слова тёплый.'):
+        make(`Антоним к слову «сильный»:`,`слабый`,['мощный','крепкий','смелый'],'Слабый противоположен сильному.');
+      case 2:return form===0?make(`Синоним слова «красивый»:`,`прекрасный`,['уродливый','низкий','медленный'],'Прекрасный близок по значению к красивый.'):
+        form===1?make(`Синоним слова «смелый»:`,`храбрый`,['трусливый','тихий','слабый'],'Храбрый — близкое по значению слово.'):
+        form===2?make(`Синоним слова «быстрый»:`,`скорый`,['медленный','поздний','слабый'],'Скорый близок по значению к быстрый.'):
+        make(`Синоним слова «говорить»:`,`разговаривать`,['молчать','слушать','спать'],'Разговаривать — близкий глагол по значению.');
+      case 3:return form===0?make(`Выберите правильное окончание: «Я живу в город___».`,'е',['а','у','ом'],'Предложный падеж места: в городе.'):
+        form===1?make(`Выберите правильное окончание: «Я иду в школ___».`,'у',['е','ой','ы'],'Направление движения «куда?» требует винительного падежа.'):
+        form===2?make(`Выберите правильное окончание: «Я говорю о книг___».`,'е',['у','ой','а'],'Предлог «о» требует предложного падежа.'):
+        make(`Выберите правильное окончание: «Я пишу друзь___».`,'ям',['ами','ов','ах'],'Дательный падеж множественного числа: друзьям.');
+      case 4:return form===0?make(`Выберите прошедшее время глагола «читать» (он):`,`читал`,['читает','читать','будет читать'],'Мужской род прошедшего времени: читал.'):
+        form===1?make(`Выберите прошедшее время глагола «писать» (она):`,`писала`,['писал','пишет','писать'],'Женский род прошедшего времени имеет окончание -а.'):
+        form===2?make(`Выберите прошедшее время глагола «говорить» (они):`,`говорили`,['говорил','говорит','говорить'],'Множественное число прошедшего времени: -ли.'):
+        make(`Выберите будущее время глагола «учиться» (я):`,`буду учиться`,['учился','учусь вчера','учиться был'],'Составное будущее несовершенного вида: буду + инфинитив.');
+      case 5:return form===0?make(`Какое слово является существительным?`,`учитель`,['красивый','быстро','читать'],'Учитель — имя существительное.'):
+        form===1?make(`Какое слово является прилагательным?`,`интересный`,['интерес','интересно','интересовать'],'Интересный отвечает на вопрос какой?'):
+        form===2?make(`Какое слово является наречием?`,`быстро`,['быстрый','скорость','ускорить'],'Быстро отвечает на вопрос как?'):
+        make(`Какое слово является глаголом?`,`рисовать`,['рисунок','красивый','рисующий'],'Рисовать обозначает действие.');
+      case 6:return form===0?make(`Выберите правильную форму: «Мы ___ русский язык».`,`изучаем`,['изучает','изучаю','изучаешь'],'С местоимением «мы» употребляется изучаем.'):
+        form===1?make(`Выберите правильную форму: «Ты ___ музыку».`,`слушаешь`,['слушает','слушаем','слушать'],'С местоимением «ты» — слушаешь.'):
+        form===2?make(`Выберите правильную форму: «Они ___ в библиотеке».`,`читают`,['читает','читаю','читать'],'С местоимением «они» — читают.'):
+        make(`Выберите правильную форму: «Я ___ письмо».`,`пишу`,['пишет','пишешь','пишут'],'С местоимением «я» — пишу.');
+      case 7:return form===0?make(`Антоним к слову «день»:`,`ночь`,['утро','вечер','свет'],'Ночь противоположна дню.'):
+        form===1?make(`Антоним к слову «добрый»:`,`злой`,['хороший','милый','весёлый'],'Злой — антоним слова добрый.'):
+        form===2?make(`Антоним к слову «начало»:`,`конец`,['старт','первый','раньше'],'Конец противоположен началу.'):
+        make(`Антоним к слову «открытый»:`,`закрытый`,['свободный','широкий','ясный'],'Закрытый противоположен открытому.');
+      case 8:return form===0?make(`Выберите правильное местоимение: «___ зовут Анна».`,`Меня`,['Мне','Мной','Моё'],'В конструкции «Меня зовут...» используется винительный падеж.'):
+        form===1?make(`Выберите правильное местоимение: «Я помогаю ___».`,`ему`,['он','его','им'],'Глагол помогать требует дательного падежа.'):
+        form===2?make(`Выберите правильное местоимение: «Это ___ книга».`,`моя`,['мой','моё','мои'],'Книга — женский род, поэтому моя.'):
+        make(`Выберите правильное местоимение: «Я думаю о ___».`,`тебе`,['ты','тебя','тобой'],'После «о» используется предложный падеж: о тебе.');
+      default:return form===0?make(`Какой знак ставится в конце вопросительного предложения?`,`Вопросительный знак (?)`,['Точка (.)','Запятая (,)','Двоеточие (:)'],'Вопросительное предложение заканчивается вопросительным знаком.'):
+        form===1?make(`Как называется часть речи, обозначающая действие?`,`Глагол`,['Существительное','Прилагательное','Наречие'],'Глагол обозначает действие или состояние.'):
+        form===2?make(`Как называется слово, близкое по значению другому слову?`,`Синоним`,['Антоним','Омоним','Предлог'],'Синонимы имеют близкое значение.'):
+        make(`Как называется слово с противоположным значением?`,`Антоним`,['Синоним','Омоним','Союз'],'Антонимы имеют противоположные значения.');
+    }
+  }
+  default:return make('Жишиг асуулт','Зөв',['Буруу','Мэдэхгүй','Тодорхойгүй'],'Асуултын тайлбар.');
+  }
+}
+function gcd(a,b){while(b){[a,b]=[b,a%b];}return Math.abs(a);}
+
+function buildQuestions(subject,variant){return Array.from({length:40},(_,i)=>makeQuestion(subject,variant*40+i)).map((x,i)=>({...x,id:`${subject}-${variant}-${i}`}));}
+function startExam(v){currentVariant=v;questions=buildQuestions(currentSubject,v);answers={};qIndex=0;timeLeft=3600;examStartedAt=Date.now();$('variantPanel').classList.add('hidden');$('results').classList.add('hidden');$('exam').classList.remove('hidden');renderQuestion();startTimer();$('exam').scrollIntoView({behavior:'smooth'});}
+function startTimer(){clearInterval(timerHandle);timerHandle=setInterval(()=>{timeLeft--;const el=$('examTimer');if(el)el.textContent=formatTime(timeLeft);if(timeLeft<=0){clearInterval(timerHandle);alert('60 минут дууслаа. Шалгалтыг автоматаар илгээлээ.');finishExam(true);}},1000);}
+function formatTime(s){return `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+function renderQuestion(){const q=questions[qIndex];if(!q)return;const picked=answers[qIndex]||'';$('exam').innerHTML=`<div class="row"><div><div class="eyebrow" style="color:var(--primary)">${escapeHtml(currentSubject)} · ${letters[currentVariant]} хувилбар</div><h2>Асуулт ${qIndex+1} / 40</h2></div><div class="timer" id="examTimer" role="timer" aria-live="off">${formatTime(timeLeft)}</div><button class="ghost" onclick="exitExam()">Гарах</button></div><div class="row" style="margin:12px 0"><div class="progress"><div style="width:${(qIndex+1)/40*100}%"></div></div><span class="muted">Хариулсан: ${Object.keys(answers).length}/40</span></div><div class="question-card" style="margin-top:18px"><h3>${escapeHtml(q.question)}</h3>${q.options.map((o,i)=>`<label class="option"><input type="radio" name="answer" value="${escapeHtml(o)}" ${picked===o?'checked':''} onchange="saveAnswer(this.value)"><span><b>${'ABCD'[i]}.</b> ${escapeHtml(o)}</span></label>`).join('')}</div><div class="row" style="margin-top:16px"><button class="outline" onclick="moveQuestion(-1)" ${qIndex===0?'disabled':''}>← Өмнөх</button><span class="muted">${qIndex+1}-р асуулт</span>${qIndex===39?'<button onclick="finishExam()">Шалгалт дуусгах</button>':'<button onclick="moveQuestion(1)">Дараах →</button>'}</div><div class="qnav" aria-label="Асуулт сонгох">${questions.map((_,i)=>`<button class="${answers[i]?'done':''} ${i===qIndex?'current':''}" aria-label="${i+1}-р асуулт руу очих" onclick="qIndex=${i};renderQuestion()">${i+1}</button>`).join('')}</div>`;}
+function saveAnswer(v){answers[qIndex]=v;renderQuestion();}
+function moveQuestion(d){qIndex=Math.max(0,Math.min(39,qIndex+d));renderQuestion();}
+function exitExam(){if(confirm('Шалгалтаас гарах уу? Одоогийн оролдлого дуусна.')){clearInterval(timerHandle);$('exam').classList.add('hidden');$('variantPanel').classList.remove('hidden');}}
+function finishExam(auto=false){clearInterval(timerHandle);const score=questions.reduce((n,q,i)=>n+(answers[i]===q.answer?1:0),0);const used=Math.floor((Date.now()-examStartedAt)/1000);$('exam').classList.add('hidden');$('results').classList.remove('hidden');$('results').innerHTML=`<div class="row"><div><div class="eyebrow" style="color:var(--primary)">Шалгалтын дүн ${auto?'· Хугацаа дууссан':''}</div><h2>${escapeHtml(currentSubject)} · ${letters[currentVariant]} хувилбар</h2></div><button class="ghost" onclick="selectSubject(currentSubject);$('results').classList.add('hidden')">Дахин шалгалт</button></div><div class="stats"><div class="stat"><b>${score} / 40</b><span>Зөв хариулт</span></div><div class="stat"><b>${Math.round(score/40*100)}%</b><span>Гүйцэтгэл</span></div><div class="stat"><b>${formatTime(Math.max(0,3600-used))}</b><span>Зарцуулсан хугацаа</span></div></div><h3>Хариултын тайлбар</h3>${questions.map((q,i)=>`<div class="answer-row ${answers[i]===q.answer?'correct':'wrong'}"><b>${i+1}. ${escapeHtml(q.question)}</b><p>Таны хариулт: ${escapeHtml(answers[i]||'Хариулаагүй')}</p><p>Зөв хариулт: <b>${escapeHtml(q.answer)}</b></p><p class="muted">${escapeHtml(q.explanation)}</p></div>`).join('')}`;const history=JSON.parse(localStorage.getItem('examResults')||'[]');history.push({user,subject:currentSubject,variant:letters[currentVariant],score,total:40,seconds:used,date:new Date().toISOString()});localStorage.setItem('examResults',JSON.stringify(history));$('results').scrollIntoView({behavior:'smooth'});}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function updateAccount(){if(user){$('accountTitle').textContent='Сайн байна уу, '+user+'!';$('loginForm').classList.add('hidden');$('userInfo').classList.remove('hidden');$('welcome').textContent='Таны шалгалтын үр дүн энэ төхөөрөмжийн браузерт хадгалагдана.';$('accountNav').textContent=user;}else{$('accountTitle').textContent='Миний булан';$('loginForm').classList.remove('hidden');$('userInfo').classList.add('hidden');$('accountNav').textContent='Миний булан';}}
+function logout(){if(confirm('Системээс гарах уу?')){user='';sessionStorage.removeItem('examUser');updateAccount();$('loginGate').style.display='grid';$('gateName').focus();}}
+$('gateForm').addEventListener('submit',e=>{e.preventDefault();const name=$('gateName').value.trim(),pass=$('gatePass').value;if(!name){$('gateError').textContent='Нэвтрэх нэрээ оруулна уу.';return;}if(pass!=='1234'){$('gateError').textContent='Нууц үг буруу байна. Дахин оролдоно уу.';$('gatePass').value='';$('gatePass').focus();return;}user=name;sessionStorage.setItem('examUser',user);$('loginGate').style.display='none';updateAccount();});
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();const name=$('username').value.trim(),pass=$('password').value;if(pass!=='1234'){alert('Нууц үг буруу байна. Туршилтын нууц үг: 1234');return;}user=name;sessionStorage.setItem('examUser',user);updateAccount();});
+$('feedbackForm').addEventListener('submit',e=>{e.preventDefault();let f=JSON.parse(localStorage.getItem('examFeedback')||'[]');f.push({rating:$('rating').value,comment:$('comment').value,at:new Date().toISOString(),user});localStorage.setItem('examFeedback',JSON.stringify(f));$('feedbackMsg').textContent='Баярлалаа! Таны үнэлгээ хадгалагдлаа.';$('comment').value='';});
+renderSubjects();updateAccount();if(user){$('loginGate').style.display='none';}else{$('loginGate').style.display='grid';}
+</script></body></html>
