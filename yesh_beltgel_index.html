@@ -1,353 +1,109 @@
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>ЭЕШ Бэлтгэл — 12-р анги</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root{--bg:#f5f7ff;--card:#fff;--ink:#17213b;--muted:#68738e;--line:#e7eaf4;--primary:#635bdb;--secondary:#13b8a6;--soft:#eeedff;--danger:#e45d73;--shadow:0 16px 45px #28346b12}
-    *{box-sizing:border-box}
-    body{margin:0;background:radial-gradient(circle at 90% 0,#e9e7ff 0,transparent 30%),var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif}
-    button,input,textarea,select{font:inherit}
-    button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--primary);color:#fff}
-    button:disabled{opacity:.45;cursor:not-allowed}
-    .ghost{background:var(--soft);color:var(--primary)}
-    .outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
-    header{max-width:1180px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-    .brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:19px}
-    .logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#635bdb,#16b9a7);display:grid;place-items:center;color:white;font-size:21px}
-    .nav{display:flex;gap:8px;flex-wrap:wrap}
-    .nav button{background:transparent;color:var(--muted);padding:9px 12px}
-    .nav button.active{background:var(--soft);color:var(--primary)}
-    main{max-width:1180px;margin:12px auto 70px;padding:0 24px}
-    .hero{background:linear-gradient(120deg,#252b59,#625bd5 65%,#13b8a6);color:white;border-radius:28px;padding:42px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;box-shadow:var(--shadow)}
-    .hero h1{font-size:clamp(30px,4vw,48px);line-height:1.1;margin:10px 0}
-    .hero p{color:#e5e8ff;max-width:620px}
-    .hero-art{display:grid;place-items:center;font-size:90px;opacity:.95}
-    .eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;color:#bfc5ff}
-    .hero .eyebrow{color:#c9ceff}
-    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}
-    .stat,.panel,.subject,.question-card,.result-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}
-    .stat b{display:block;font-size:25px}
-    .stat span,.muted{color:var(--muted);font-size:13px}
-    .section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 16px}
-    .section-head h2{margin:0;font-size:24px}
-    .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
-    .subject{padding:17px;transition:.2s;cursor:pointer}
-    .subject:hover{transform:translateY(-3px);border-color:#b9b5ff}
-    .subject .emoji{font-size:27px}
-    .subject h3{margin:9px 0 3px;font-size:16px}
-    .subject small{color:var(--muted)}
-    .panel{margin-top:20px}
-    .hidden{display:none!important}
-    .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-    .field{display:grid;gap:6px;margin:12px 0}
-    .field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcff;color:var(--ink)}
-    .field textarea{min-height:100px;resize:vertical}
-    .pill{background:#f1f0ff;color:var(--primary);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
-    .variants{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
-    .variant{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;text-align:left;color:var(--ink)}
-    .variant:hover{border-color:var(--primary);background:#faf9ff}
-    .progress{height:8px;background:#eceef7;border-radius:20px;overflow:hidden;flex:1}
-    .progress>div{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));width:0}
-    .option{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:13px;border-radius:13px;margin:9px 0;cursor:pointer}
-    .option:has(input:checked){border-color:var(--primary);background:#f7f6ff}
-    .option input{margin-top:4px;accent-color:var(--primary)}
-    .qnav{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}
-    .qnav button{width:38px;height:38px;padding:0;background:#f0f1f8;color:var(--muted)}
-    .qnav button.done{background:#dff7f2;color:#087f72}
-    .qnav button.current{background:var(--primary);color:#fff}
-    .answer-row{border-radius:12px;padding:12px;margin:8px 0;background:#f7f8fc}
-    .correct{border:1px solid #6bc8a9;background:#edfbf5}
-    .wrong{border:1px solid #ee9aaa;background:#fff2f4}
-    footer{text-align:center;color:var(--muted);padding:35px 20px;font-size:13px}
-    @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding:28px}.hero-art{display:none}.variants{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:520px){header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}main{padding:0 14px}.hero{padding:23px}.nav{width:100%}.nav button{padding:8px}}
-    :focus-visible{outline:3px solid #f59e0b!important;outline-offset:3px}
-    .skip-link{position:absolute;left:-9999px;top:8px;background:#111;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999}
-    .skip-link:focus{left:8px}
-    .access-tools{max-width:1180px;margin:0 auto;padding:0 24px 10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .access-tools button{padding:8px 12px;font-size:14px}
-    .access-tools .outline{background:#fff;color:var(--ink)}
-    body.high-contrast{--bg:#fff;--card:#fff;--ink:#000;--muted:#292929;--line:#555;--primary:#111;--secondary:#075e54;--soft:#e8e8e8;background:#fff}
-    body.high-contrast .hero{background:#111;color:#fff}
-    body.high-contrast .hero p{color:#fff}
-    body.large-text{font-size:18px}
-    body.larger-text{font-size:21px}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-    #loginGate{position:fixed;inset:0;z-index:10000;background:linear-gradient(135deg,#202650ee,#5148bbee);display:grid;place-items:center;padding:20px}
-    #loginGate .gate-card{width:min(100%,430px);background:#fff;border-radius:24px;padding:30px;box-shadow:0 25px 80px #1118;color:#17213b}
-    #loginGate h1{margin:0 0 8px;font-size:27px}
-    #loginGate p{color:#68738e}
-    #loginGate .field{margin:14px 0}
-    #loginGate input{width:100%;padding:13px;border:1px solid #dfe3ef;border-radius:12px;font:inherit}
-    #gateError{color:#c22;font-weight:700;min-height:24px}
-    .timer{font-variant-numeric:tabular-nums;font-size:20px;font-weight:900;color:#b54708;background:#fff4e5;padding:8px 13px;border-radius:12px}
-  </style>
-</head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ЭЕШ Бэлтгэл — 12-р анги</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f7ff;--card:#fff;--ink:#17213b;--muted:#68738e;--line:#e7eaf4;--primary:#635bdb;--secondary:#13b8a6;--soft:#eeedff;--danger:#e45d73;--shadow:0 16px 45px #28346b12}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 90% 0,#e9e7ff 0,transparent 30%),var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 16px;font-weight:700;background:var(--primary);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}.ghost{background:var(--soft);color:var(--primary)}.outline{background:#fff;border:1px solid var(--line);color:var(--ink)}
+header{max-width:1180px;margin:auto;padding:22px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;font-size:19px}.logo{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,#635bdb,#16b9a7);display:grid;place-items:center;color:white;font-size:21px}.nav{display:flex;gap:8px;flex-wrap:wrap}.nav button{background:transparent;color:var(--muted);padding:9px 12px}.nav button.active{background:var(--soft);color:var(--primary)}
+main{max-width:1180px;margin:12px auto 70px;padding:0 24px}.hero{background:linear-gradient(120deg,#252b59,#625bd5 65%,#13b8a6);color:white;border-radius:28px;padding:42px;display:grid;grid-template-columns:1.5fr 1fr;gap:20px;box-shadow:var(--shadow)}.hero h1{font-size:clamp(30px,4vw,48px);line-height:1.1;margin:10px 0}.hero p{color:#e5e8ff;max-width:620px}.hero-art{display:grid;place-items:center;font-size:90px;opacity:.95}.eyebrow{text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:800;color:#bfc5ff}.hero .eyebrow{color:#c9ceff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0}.stat,.panel,.subject,.question-card,.result-card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:var(--shadow)}.stat b{display:block;font-size:25px}.stat span,.muted{color:var(--muted);font-size:13px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:34px 0 16px}.section-head h2{margin:0;font-size:24px}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}.subject{padding:17px;transition:.2s;cursor:pointer}.subject:hover{transform:translateY(-3px);border-color:#b9b5ff}.subject .emoji{font-size:27px}.subject h3{margin:9px 0 3px;font-size:16px}.subject small{color:var(--muted)}
+.panel{margin-top:20px}.hidden{display:none!important}.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.field{display:grid;gap:6px;margin:12px 0}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px;background:#fbfcff;color:var(--ink)}.field textarea{min-height:100px;resize:vertical}.pill{background:#f1f0ff;color:var(--primary);padding:6px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.variants{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.variant{border:1px solid var(--line);border-radius:16px;padding:18px;background:#fff;text-align:left;color:var(--ink)}.variant:hover{border-color:var(--primary);background:#faf9ff}
+.progress{height:8px;background:#eceef7;border-radius:20px;overflow:hidden;flex:1}.progress>div{height:100%;background:linear-gradient(90deg,var(--primary),var(--secondary));width:0}
+.option{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);padding:13px;border-radius:13px;margin:9px 0;cursor:pointer}.option:has(input:checked){border-color:var(--primary);background:#f7f6ff}.option input{margin-top:4px;accent-color:var(--primary)}
+.qnav{display:flex;gap:7px;flex-wrap:wrap;margin-top:18px}.qnav button{width:38px;height:38px;padding:0;background:#f0f1f8;color:var(--muted)}.qnav button.done{background:#dff7f2;color:#087f72}.qnav button.current{background:var(--primary);color:#fff}
+.answer-row{border-radius:12px;padding:12px;margin:8px 0;background:#f7f8fc}.correct{border:1px solid #6bc8a9;background:#edfbf5}.wrong{border:1px solid #ee9aaa;background:#fff2f4}
+footer{text-align:center;color:var(--muted);padding:35px 20px;font-size:13px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr;padding:28px}.hero-art{display:none}.variants{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){header{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}main{padding:0 14px}.hero{padding:23px}.nav{width:100%}.nav button{padding:8px}}
+</style></head>
 <body>
-  <a class="skip-link" href="#mainContent">Үндсэн агуулга руу алгасах</a>
-  <header>
-    <div class="brand">
-      <div class="logo">Э</div>
-      <div>ЭЕШ <span style="color:var(--primary)">БЭЛТГЭЛ</span><div class="muted" style="font-size:11px;font-weight:500">12-р ангийн сурагчдад</div></div>
-    </div>
-    <nav class="nav">
-      <button class="active" data-page="home">Нүүр</button>
-      <button data-page="tests">Шалгалтууд</button>
-      <button data-page="guide">Заавар</button>
-      <button data-page="feedback">Санал хүсэлт</button>
-      <button data-page="account" id="accountNav">Миний булан</button>
-    </nav>
-  </header>
+<header><div class="brand"><div class="logo">Э</div><div>ЭЕШ <span style="color:var(--primary)">БЭЛТГЭЛ</span><div class="muted" style="font-size:11px;font-weight:500">12-р ангийн сурагчдад</div></div></div>
+<nav class="nav"><button class="active" data-page="home">Нүүр</button><button data-page="guide">Заавар</button><button data-page="feedback">Санал хүсэлт</button><button data-page="account" id="accountNav">Нэвтрэх</button></nav></header>
+<main>
+<section id="home">
+<div class="hero"><div><div class="eyebrow">Ирээдүйдээ итгэлтэй алх</div><h1>ЭЕШ-дээ<br>хамтдаа бэлдэцгээе.</h1><p>10 хичээл · 4 хувилбар · 45 асуулттай шалгалтын горим. Өөрийн мэдлэгээ сорьж, алдаагаа тайлбартайгаар давтаарай.</p><button onclick="document.getElementById('subjects').scrollIntoView({behavior:'smooth'})">Шалгалт эхлүүлэх →</button></div><div class="hero-art">📚✦</div></div>
+<div class="stats"><div class="stat"><b>10</b><span>Сонгох хичээл</span></div><div class="stat"><b>4</b><span>Хичээл бүрийн хувилбар</span></div><div class="stat"><b>45</b><span>Нэг шалгалтын асуулт</span></div></div>
+<div class="section-head" id="subjects"><div><div class="eyebrow" style="color:var(--primary)">Шалгалтаа сонго</div><h2>Хичээлүүд</h2></div><span class="pill">12-р анги</span></div>
+<div class="grid" id="subjectGrid"></div>
+<div id="variantPanel" class="panel hidden"><div class="row"><div><div class="eyebrow" style="color:var(--primary)">Хувилбар сонгох</div><h2 id="chosenSubject" style="margin:4px 0"></h2><div class="muted">Нэг хувилбар 45 асуулттай. Эхлүүлсний дараа хариултаа сонгоно.</div></div><button class="ghost" onclick="closeVariants()">Хаах</button></div><div class="variants" id="variantGrid"></div></div>
+<div id="exam" class="panel hidden"></div><div id="results" class="panel hidden"></div>
+</section>
+<section id="guide" class="hidden"><div class="panel"><div class="eyebrow" style="color:var(--primary)">Тусламж</div><h2>Вебсайт ашиглах заавар</h2><ol><li>Нэвтрэх хэсэгт нэр болон нууц үгээ оруулж бүртгэл үүсгэнэ. Мэдээлэл энэ төхөөрөмжид болон Supabase өгөгдлийн санд хадгалагдана.</li><li>Нүүр хуудаснаас 10 хичээлийн аль нэгийг сонгоно.</li><li>А, Б, В, Г хувилбараас сонгоод шалгалтаа эхлүүлнэ.</li><li>Асуулт бүрийн нэг хариултыг сонгож, дугаарын товчоор асуултуудын хооронд шилжинэ.</li><li>Дуусгах товч дармагц оноо, зөв/буруу хариулт болон алдааны жагсаалт гарна.</li><li>Санал хүсэлт хэсгээр үнэлгээ, сэтгэгдлээ илгээнэ.</li></ol><h3>Видео заавар</h3><p class="muted">Таны өгсөн YouTube бичлэгийг энд холболоо.</p><div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px"><iframe src="https://www.youtube-nocookie.com/embed/ZsSLgjkNCMY" title="Вебсайт ашиглах заавар" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen></iframe></div><p><a href="https://youtu.be/ZsSLgjkNCMY?si=tNWrKHoT-prXMEmG" target="_blank" rel="noopener">YouTube дээр нээх ↗</a></p></div></section>
+<section id="feedback" class="hidden"><div class="panel"><div class="eyebrow" style="color:var(--primary)">Таны санал бидэнд чухал</div><h2>Санал хүсэлт, үнэлгээ</h2><form id="feedbackForm"><div class="field"><label>Үнэлгээ</label><select id="rating"><option value="5">★★★★★ — Маш сайн</option><option value="4">★★★★☆ — Сайн</option><option value="3">★★★☆☆ — Дунд</option><option value="2">★★☆☆☆ — Сайжруулах хэрэгтэй</option><option value="1">★☆☆☆☆ — Муу</option></select></div><div class="field"><label>Санал, хүсэлт</label><textarea id="comment" placeholder="Сайжруулах зүйлээ бичнэ үү..."></textarea></div><button type="submit">Илгээх</button><p class="muted" id="feedbackMsg"></p></form></div></section>
+<section id="account" class="hidden"><div class="panel" style="max-width:520px;margin:30px auto"><div class="eyebrow" style="color:var(--primary)">Хувийн булан</div><h2 id="accountTitle">Нэвтрэх / Бүртгүүлэх</h2><p class="muted">Нэвтрэх нэрээ оруулж нэвтэрнэ үү. Бүртгэл тухайн төхөөрөмжид хадгалагдана.</p><form id="loginForm"><div class="field"><label>Нэр</label><input id="username" required placeholder="Нэрээ оруулна уу"></div><div class="field"><label>Нууц үг</label><input id="password" type="password" required minlength="4" placeholder="Дор хаяж 4 тэмдэгт"></div><button type="submit">Нэвтрэх / Бүртгүүлэх</button></form><div id="userInfo" class="hidden"><p id="welcome"></p><button class="ghost" onclick="logout()">Гарах</button></div></div></section>
+</main><footer>© 2026 ЭЕШ Бэлтгэл · Сурагчдын мэдлэгээ сорих платформ</footer>
+<script>
+const sb = window.supabase.createClient(
+  'https://njldwariolbuiycwydwx.supabase.co',
+  'sb_publishable_rqQ-IEUMVzG9GZ4Tax2MZA_0FaFpBB-'
+);
 
-  <div class="access-tools" role="region" aria-label="Хүртээмжийн тохиргоо">
-    <strong>Хүртээмж:</strong>
-    <button type="button" class="outline" onclick="setTextSize('normal')" aria-label="Үсгийн хэмжээг хэвийн болгох">A</button>
-    <button type="button" class="outline" onclick="setTextSize('large')" aria-label="Үсгийг томруулах">A+</button>
-    <button type="button" class="outline" onclick="setTextSize('larger')" aria-label="Үсгийг маш томруулах">A++</button>
-    <button type="button" class="outline" onclick="toggleContrast()" aria-pressed="false" id="contrastButton">Өндөр контраст</button>
-    <span class="muted" id="accessStatus" aria-live="polite">Гар болон дэлгэц уншигч ашиглан удирдах боломжтой.</span>
-  </div>
-
-  <main id="mainContent" tabindex="-1">
-    <section id="home">
-      <div class="hero">
-        <div>
-          <div class="eyebrow">Ирээдүйдээ итгэлтэй алх</div>
-          <h1>ЭЕШ-дээ<br>хамтдаа бэлдэцгээе.</h1>
-          <p>10 хичээлийн шинээр зохиосон жишиг даалгавраар мэдлэгээ сорь. Шалгалт, оноо, тайлбар бүгд энэ вебсайт дотор ажиллана.</p>
-          <button onclick="showPage('tests')">Шалгалт эхлүүлэх →</button>
-        </div>
-        <div class="hero-art">📚✦</div>
-      </div>
-      <div class="stats">
-        <div class="stat"><b>10</b><span>Сонгох хичээл</span></div>
-        <div class="stat"><b>4</b><span>Сонгох хувилбар</span></div>
-        <div class="stat"><b>1,600</b><span>Давхцахгүй жишиг асуулт</span></div>
-      </div>
-    </section>
-
-    <section id="tests" class="hidden">
-      <div class="section-head" id="subjects">
-        <div><div class="eyebrow" style="color:var(--primary)">Шалгалтаа сонго</div><h2>10 хичээлийн шалгалт</h2></div>
-        <span class="pill">40 асуулт · 60 минут</span>
-      </div>
-      <div class="grid" id="subjectGrid"></div>
-      <div id="variantPanel" class="panel hidden">
-        <div class="row">
-          <div><div class="eyebrow" style="color:var(--primary)">Хувилбар сонгох</div><h2 id="chosenSubject" style="margin:4px 0"></h2><div class="muted">Шинээр зохиосон жишиг асуултаар шалгалт өгнө.</div></div>
-          <button class="ghost" onclick="closeVariants()">Хаах</button>
-        </div>
-        <div class="variants" id="variantGrid"></div>
-        <p class="muted" style="margin-top:14px">Нийт 1,600 асуулт. Нэг хичээлийн А, Б, В, Г хувилбар тус бүр 40 өөр даалгавартай; хувилбаруудын асуулт, өгөгдөл ялгаатай.</p>
-      </div>
-      <div id="exam" class="panel hidden"></div>
-      <div id="results" class="panel hidden"></div>
-    </section>
-
-    <section id="guide" class="hidden">
-      <div class="panel">
-        <div class="eyebrow" style="color:var(--primary)">Тусламж</div>
-        <h2>Вебсайт ашиглах заавар</h2>
-        <ol>
-          <li>Вебсайтад ороход нэр болон нууц үг асууна. Туршилтын нууц үг: 1234.</li>
-          <li>Нүүр хуудаснаас 10 хичээлийн аль нэгийг сонгоно.</li>
-          <li>Хичээлээ сонгоод А, Б, В, Г хувилбарын аль нэгийг сонгоно.</li>
-          <li>Асуултад хариулж, өмнөх/дараах товчоор шилжинэ.</li>
-          <li>Дуусгах үед оноо болон асуулт бүрийн тайлбарыг харна.</li>
-          <li>Нэг шалгалт 40 асуулттай бөгөөд 60 минут үргэлжилнэ. Хугацаа дуусахад шалгалт автоматаар дуусна.</li>
-          <li>Санал хүсэлт хэсгээр үнэлгээ, сэтгэгдлээ илгээнэ.</li>
-        </ol>
-        <h3>Видео заавар</h3>
-        <p class="muted">Таны өгсөн YouTube бичлэгийг энэ хуудсанд шууд суулгалаа. Видео тоглуулах боломжгүй бол доорх холбоосоор нээнэ үү.</p>
-        <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:16px">
-          <iframe src="https://www.youtube-nocookie.com/embed/ZsSLgjkNCMY" title="Вебсайт ашиглах заавар" style="position:absolute;inset:0;width:100%;height:100%;border:0" allowfullscreen></iframe>
-        </div>
-        <p><a href="https://youtu.be/ZsSLgjkNCMY?si=tNWrKHoT-prXMEmG" target="_blank" rel="noopener">YouTube дээр нээх ↗</a></p>
-      </div>
-    </section>
-
-    <section id="feedback" class="hidden">
-      <div class="panel">
-        <div class="eyebrow" style="color:var(--primary)">Таны санал бидэнд чухал</div>
-        <h2>Санал хүсэлт, үнэлгээ</h2>
-        <form id="feedbackForm">
-          <div class="field">
-            <label for="rating">Үнэлгээ</label>
-            <select id="rating">
-              <option value="5">★★★★★ — Маш сайн</option>
-              <option value="4">★★★★☆ — Сайн</option>
-              <option value="3">★★★☆☆ — Дунд</option>
-              <option value="2">★★☆☆☆ — Сайжруулах хэрэгтэй</option>
-              <option value="1">★☆☆☆☆ — Муу</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="comment">Санал, хүсэлт</label>
-            <textarea id="comment" placeholder="Сайжруулах зүйлээ бичнэ үү..."></textarea>
-          </div>
-          <button type="submit">Илгээх</button>
-          <p class="muted" id="feedbackMsg"></p>
-        </form>
-      </div>
-    </section>
-
-    <section id="account" class="hidden">
-      <div class="panel" style="max-width:520px;margin:30px auto">
-        <div class="eyebrow" style="color:var(--primary)">Хувийн булан</div>
-        <h2 id="accountTitle">Нэвтрэх / Бүртгүүлэх</h2>
-        <p class="muted">Нэвтрэх нэрээ сонгоно уу. Туршилтын нууц үг: <b>1234</b>.</p>
-        <form id="loginForm">
-          <div class="field"><label for="username">Нэр</label><input id="username" required placeholder="Нэрээ оруулна уу"></div>
-          <div class="field"><label for="password">Нууц үг</label><input id="password" type="password" required placeholder="Нууц үг: 1234" autocomplete="current-password"></div>
-          <button type="submit">Нэвтрэх / Бүртгүүлэх</button>
-        </form>
-        <div id="userInfo" class="hidden"><p id="welcome"></p><button class="ghost" onclick="logout()">Гарах</button></div>
-      </div>
-    </section>
-  </main>
-
-  <footer>© 2026 ЭЕШ Бэлтгэл · Сурагчдын мэдлэгээ сорих платформ</footer>
-
-  <div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
-    <div class="gate-card">
-      <div class="logo" aria-hidden="true">Э</div>
-      <h1 id="gateTitle">ЭЕШ бэлтгэлд тавтай морил</h1>
-      <p>Үргэлжлүүлэхийн тулд нэр болон нууц үгээ оруулна уу.</p>
-      <form id="gateForm">
-        <div class="field"><label for="gateName">Нэвтрэх нэр</label><input id="gateName" required autocomplete="username" placeholder="Нэрээ бичнэ үү"></div>
-        <div class="field"><label for="gatePass">Нууц үг</label><input id="gatePass" type="password" required autocomplete="current-password" placeholder="Нууц үг"></div>
-        <p id="gateError" aria-live="polite"></p>
-        <button type="submit" style="width:100%">Нэвтрэх</button>
-      </form>
-      <p class="muted" style="font-size:12px;margin-bottom:0">Туршилтын нууц үг: 1234</p>
-    </div>
-  </div>
-
-  <script>
-    const sb = window.supabase.createClient(
-      'https://njldwariolbuiycwydwx.supabase.co',
-      'sb_publishable_rqQ-IEUMVzG9GZ4Tax2MZA_0FaFpBB-'
-    );
-
-    const subjects = [
-      ['Монгол хэл','📖'],['Англи хэл','🌍'],['Физик','⚛️'],['Математик','📐'],
-      ['Орос хэл','🇷🇺'],['Биологи','🧬'],['Түүх','🏛️'],['Хими','🧪'],
-      ['Нийгэм','👥'],['Газар зүй','🌏']
-    ];
-    const letters = ['А','Б','В','Г'];
-    let currentSubject = '', currentVariant = 0, questions = [], answers = {}, qIndex = 0;
-    let user = sessionStorage.getItem('examUser') || '', timeLeft = 3600, timerHandle = null, examStartedAt = 0;
-    const $ = id => document.getElementById(id);
-
-    function setTextSize(size){
-      document.body.classList.remove('large-text','larger-text');
-      if(size==='large') document.body.classList.add('large-text');
-      if(size==='larger') document.body.classList.add('larger-text');
-      $('accessStatus').textContent = 'Үсгийн хэмжээг шинэчиллээ.';
-    }
-
-    function toggleContrast(){
-      const on = document.body.classList.toggle('high-contrast');
-      $('contrastButton').setAttribute('aria-pressed', String(on));
-      $('accessStatus').textContent = on ? 'Өндөр контраст идэвхжлээ.' : 'Ердийн өнгөний горим идэвхжлээ.';
-    }
-
-    function showPage(page){
-      ['home','tests','guide','feedback','account'].forEach(p => $(p)?.classList.toggle('hidden', p !== page));
-      document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.page === page));
-      window.scrollTo({top:0, behavior:'smooth'});
-    }
-    document.querySelectorAll('.nav button').forEach(b => b.addEventListener('click', () => showPage(b.dataset.page)));
-
-    function renderSubjects(){
-      $('subjectGrid').innerHTML = subjects.map(([s,e]) =>
-        `<button class="subject" style="text-align:left;color:var(--ink);background:#fff" onclick="selectSubject('${s}')"><div class="emoji">${e}</div><h3>${s}</h3><small>40 асуулт · 60 минут</small></button>`
-      ).join('');
-    }
-
-    function selectSubject(s){
-      currentSubject = s;
-      $('chosenSubject').textContent = s + ' шалгалт';
-      $('variantGrid').innerHTML = letters.map((v,i) =>
-        `<button class="variant" onclick="startExam(${i})"><span class="pill">${v} хувилбар</span><h3>${s}</h3><small>40 давхцахгүй асуулт · 60 минут</small></button>` ).join(''); $('variantPanel').classList.remove('hidden'); $('exam').classList.add('hidden'); $('results').classList.add('hidden'); $('variantPanel').scrollIntoView({behavior:'smooth'}); }  function closeVariants(){ $('variantPanel').classList.add('hidden'); }  function q(stem, correct, wrong, explanation){ let opts = [String(correct), ...wrong.map(String)]; let shift = (stem.length + String(correct).length) \% 4; opts = opts.slice(shift).concat(opts.slice(0, shift)); return {question:stem, options:opts, answer:String(correct), explanation}; }  function makeQuestion(subject, g){ const variant = Math.floor(g/40), local = g\%40, family = local\%10, form = Math.floor(local/10), n = variant*4 + form + 1; const make = (stem, correct, wrong, why) => q(stem, correct, wrong, why);  if(subject === 'Математик'){ const a = n+3, b = n+5; if(family===0) return make(`${a}x + ${b} =${a*3+b}. x-ийг ол.`, String(3), ['2','4','5'], 'Тогтмол гишүүнийг хасаад коэффициентэд хуваана.');
-        if(family===1) return make(`Тэгш өнцөгтийн урт ${a+4}, өргөн ${n+2}. Талбайг ол.`, String((a+4)*(n+2)), [(a+4)+(n+2), 2*((a+4)+(n+2)), (a+4)*(n+2)+2], 'Талбай нь уртыг өргөнөөр үржүүлсэнтэй тэнцүү.');
-        if(family===2) return make(`Арифметик прогрессийн a₁=${n}, d=3. a₅-ийг ол.`, String(n+12), [n+9, n+15, n+6], 'a₅ = a₁ + 4d томьёогоор бодно.'); if(family===3) return make(`f(x) = 2x + ${b}. f(${n}) утгыг ол.`, String(2*n+b), [2*n-b, n+b, 2*(n+b)], 'x-ийн оронд өгөгдсөн утгыг орлуулна.'); if(family===4) return make(`Магадлал p = 0.25 бол эсрэг үзэгдлийн магадлалыг ол.`, '0.75', ['0.25','0.5','1.25'], '1 - p = 1 - 0.25 = 0.75.'); if(family===5) return make(`Гурвалжны өнцгүүд 40° ба ${60+n}°. Гурав дахь өнцгийг ол.`, String(80-n)+'°', [String(90-n)+'°', String(100-n)+'°', String(70-n)+'°'], 'Гурвалжны дотоод өнцгүүдийн нийлбэр 180°.');
-        if(family===6) return make(`|x - ${n}\vert{} = 4 тэгшитгэлийн нэг шийдийг ол.`, String(n+4), [String(n-2), String(4-n), String(n+2)], 'Модулийн утга 4 байх тохиолдолд x - n = 4.'); if(family===7) return make(`Хэрчим [0; ${n+4}] дээр санамсаргүй цэг авахад [0; 2] завсарт орох магадлал?`, `2/${n+4}`, [`${n+2}/${n+4}`, '1/2', `2/${n+6}`], 'Геометр магадлал: уртын харьцаа.');
-        if(family===8) return make(`Шулуун y = ${n}x - 3-ын өнцгийн коэффициентийг ол.`, String(n), ['-3', String(n-3), '3'], 'y = kx + b хэлбэрт k нь өнцгийн коэффициент.'); return make(`${n}-ийн квадратыг ол.`, String(n*n), [String(n*2), String(n*n+1), String(n*n-1)], `${n}² =${n*n}.`);
-      }
-
-      if(subject === 'Физик'){
-        const v = 10+n, t = 2+(n%4), m = 3+n, F = 12+n;
-        if(family===0) return make(`Бие ${v} м/с хурдтай ${t} с хөдөлсөн бол зам?`, `${v*t} м`, [`${Math.round(v/t)} м`, `${v+t} м`, `${v*t*2} м`], 'S = v·t.');
-        if(family===1) return make(`${m} кг масстай биед ${F} Н хүч үйлчилбэл хурдатгал?`, `${(F/m).toFixed(1)} м/с²`, [`${F*m} м/с²`, `${m/F} м/с²`, `${F+m} м/с²`], 'Ньютоны 2-р хууль: a = F/m.');
-        if(family===2) return make(`Хүчдэлийн нэгж аль нь вэ?`, 'Вольт (В)', ['Ампер (А)','Ом (Ом)','Ватт (Вт)'], 'Цахилгаан хүчдэлийг Вольтоор хэмжинэ.');
-        if(family===3) return make(`Давтамж ${10+n} Гц бол үелээ ол.`, `${(1/(10+n)).toFixed(3)} с`, [`${10+n} с`, `${(10+n)*2} с`, '1 с'], 'T = 1/ν.');
-        if(family===4) return make(`Кинетик энергийн томьёо аль нь вэ?`, 'mv²/2', ['mgh','F·s','U·I'], 'Хөдөлгөөний энерги нь mv²/2.');
-        if(family===5) return make(`Гэрлийн вакуум дахь хурд ойролцоогоор хэд вэ?`, '3·10⁸ м/с', ['3·10⁶ м/с','1.5·10⁸ м/с','340 м/с'], 'Гэрлийн хурд c ≈ 3·10⁸ м/с.');
-        if(family===6) return make(`Гүйдлийн хүчийг ямар багажаар хэмждэг вэ?`, 'Амперметр', ['Вольтметр','Барометр','Калориметр'], 'Амперметрийг хэлхээнд цуваа холбоно.');
-        if(family===7) return make(`Чадлын нэгж аль нь вэ?`, 'Ватт', ['Жоуль','Ньютон','Паскаль'], 'Нэгж хугацаанд хийсэн ажлыг Ваттаар хэмжинэ.');
-        if(family===8) return make(`Хугаралын илтгэгч n = 1.5 орчинд гэрлийн хурд яах вэ?`, '1.5 дахин буурна', ['1.5 дахин өснө','Өөрчлөгдөхгүй','2 дахин өснө'], 'v = c/n.');
-        return make(`Дулаан багтаамжийн нэгж аль нь вэ?`, 'Ж/К', ['Н/м','А·с','В/м'], 'Температурыг 1 К-ээр өсгөхөд шаардагдах дулаан.');
-      }
-
-      if(subject === 'Хими'){
-        if(family===0) return make(`Усны молекулын химийн томьёо аль нь вэ?`, 'H₂O', ['CO₂','NaCl','NH₃'], 'Ус нь 2 устөрөгч, 1 хүчилтөрөгчийн атомаас тогтоно.');
-        if(family===1) return make(`Нүүрстөрөгчийн атомын дугаар хэд вэ?`, '6', ['8','12','14'], 'Периодын системд C нь 6-р элемент.');
-        if(family===2) return make(`Хүчиллэг орчны pH утга ямар байх вэ?`, '7-оос бага', ['7-той тэнцүү','7-оос их','14-өөс их'], 'pH < 7 бол хүчиллэг.');
-        if(family===3) return make(`Хүчилтөрөгчийн молийн масс (O₂) ойролцоогоор хэд вэ?`, '32 г/моль', ['16 г/моль','28 г/моль','44 г/моль'], '2 × 16 = 32 г/моль.');
-        if(family===4) return make(`Шүлтийн металлд аль нь орох вэ?`, 'Натри (Na)', ['Кальци (Ca)','Хөнгөнцагаан (Al)','Төмөр (Fe)'], 'IА бүлгийн металлууд шүлтийн металл.');
-        if(family===5) return make(`Исэлдэх процесст электрон яах вэ?`, 'Алдана', ['Авна','Хуваалцана','Өөрчлөгдөхгүй'], 'Исэлдэлт нь электрон алдах процесс.');
-        if(family===6) return make(`Метаны химийн томьёо аль нь вэ?`, 'CH₄', ['C₂H₆','C₂H₄','C₂H₂'], 'Хамгийн энгийн алканы томьёо CH₄.');
-        if(family===7) return make(`Давсны хүчлийн томьёо аль нь вэ?`, 'HCl', ['H₂SO₄','HNO₃','H₃PO₄'], 'Хлорт устөрөгчийн уусмал нь давсны хүчил.');
-        if(family===8) return make(`Катализатор химийн урвалын тэнцвэрийг яах вэ?`, 'Шилжүүлэхгүй', ['Зөвхөн урагш шилжүүлнэ','Зөвхөн буцааж шилжүүлнэ','Зогсооно'], 'Катализатор шулуун ба буцах урвалын хурдыг ижил хэмжээгээр хурдасгана.');
-        return make(`Азотын валент (NH₃ дотор) хэд вэ?`, 'III', ['I','II','V'], 'Аммиакийн молекулд N нь III валенттай.');
-      }
-
-      if(subject === 'Биологи'){
-        if(family===0) return make(`Эсийн энергийн "станц" гэж аль эрхтэнцрийг нэрлэдэг вэ?`, 'Митохондри', ['Рибосом','Лизосом','Вакуоль'], 'Митохондрид АТФ нийлэгждэг.');
-        if(family===1) return make(`ДНХ-ийн азотлог сууриудад аль нь БАЙХГҮЙ вэ?`, 'Урацил', ['Аденин','Гуанин','Цитозин'], 'Урацил нь РНХ-д байна.');
-        if(family===2) return make(`Фотосинтез явагддаг эрхтэнцэр аль нь вэ?`, 'Хлоропласт', ['Митохондри','Гольджийн аппарат','Центросом'], 'Хлоропласт дахь хлорофилл гэрлийн энергийг шингээнэ.');
-        if(family===3) return make(`Хүний зүрх хэдэн тасалгаатай вэ?`, '4', ['2','3','5'], 'Хоёр тосгуур, хоёр ховдолтой.');
-        if(family===4) return make(`Уургийн нийлэгжилт хаана явагддаг вэ?`, 'Рибосом', ['Эсийн хана','Вакуоль','Пероксисом'], 'Рибосом дээр аминхүчлүүдээс уураг нийлэгжинэ.');
-        if(family===5) return make(`Митозоор үүсэх эсийн хромосомын бүрдэл ямар байх вэ?`, 'Диплоид (2n)', ['Гаплоид (n)','Тетраплоид (4n)','Хромосомгүй'], 'Митоз эх эсийн хромосомын тоог хадгална.');
-        if(family===6) return make(`Ургамлын ус, эрдэс бодис зөөвөрлөх эд аль нь вэ?`, 'Модлог (ксилем)', ['Флоэм','Мэристем','Холтослог'], 'Ксилемээр ус ба эрдэс давс дээш зөөвөрлөгдөнө.');
-        if(family===7) return make(`Хүний цусны улаан эсийг юу гэдэг вэ?`, 'Эритроцит', ['Лейкоцит','Тромбоцит','Нейрон'], 'Эритроцит нь гемоглобин агуулж хүчилтөрөгч тээвэрлэнэ.');
-        if(family===8) return make(`Экологийн пирамидад үйлдвэрлэгчид аль шатанд байх вэ?`, '1-р шатанд', ['2-р шатанд','3-р шатанд','Задлагчийн шатанд'], 'Автотроф ургамал нь анхдагч үйлдвэрлэгч.');
-        return make(`Мейозын үр дүнд ямар эс үүсдэг вэ?`, 'Бэлгийн эс (гаплоид)', ['Элэгний эс','Ясны эс','Арьсны эс'], 'Мейоз нь хромосомын тоог хагас болгодог хуваагдал.');
-      }
-
-      if(subject === 'Түүх'){
-        if(family===0) return make(`Чингис хаан Их Монгол Улсыг хэдэн онд байгуулсан бэ?`, '1206 он', ['1189 он','1227 он','1260 он'], '1206 оны Их хуралдайгаар Тэмүүжинг Чингис хаанд өргөмжилсөн.');
-        if(family===1) return make(`Монгол Улсын орчин үеийн анхны Үндсэн хууль хэдэн онд батлагдсан бэ?`, '1924 он', ['1911 он','1940 он','1960 он'], '1924 оны 11-р сарын 26-нд анхны Үндсэн хууль батлагдсан.');
-        if(family===2) return make(`Хүннү гүрний хүчирхэг шаньюй хэн байсан бэ?`, 'Модун', ['Буман','Галдан','Амарсанаа'], 'МЭӨ 209 онд Модун шаньюй гарч ирсэн.');
-        if(family===3) return make(`Дэлхийн II дайн хэдэн онд дууссан бэ?`, '1945 он', ['1939 он','1941 он','1947 он'], '1945 онд Дэлхийн II дайн төгссөн.');
-        if(family===4) return make(`Орхоны бичиг ямар үсгээр бичигдсэн байдаг вэ?`, 'Руни бичиг', ['Кирилл','Араб','Грек'], 'Түрэгийн үеийн руни бичгийн дурсгал.');
-        if(family===5) return make(`Монгол Улс НҮБ-д хэдэн онд элссэн бэ?`, '1961 он', ['1946 он','1955 он','1990 он'], '1961 оны 10-р сарын 27-нд НҮБ-д элссэн.');
-        if(family===6) return make(`"Монголын нууц товчоо" хэдэн бүлэгтэй вэ?`, '12 бүлэг (282 зүйл)', ['5 бүлэг','20 бүлэг','8 бүлэг'], '12 бүлэг, 282 зүйлээс бүрддэг.');
-        if(family===7) return make(`Юань гүрнийг хэн үндэслэсэн бэ?`, 'Хубилай хаан', ['Өгэдэй хаан','Мөнх хаан','Бат хаан'], '1271 онд Хубилай хаан Юань улсыг тунхагласан.');
-        if(family===8) return make(`Монгол Улсын шинэ ардчилсан Үндсэн хууль хэдэн онд батлагдсан бэ?`, '1992 он', ['1990 он','1989 он','1996 он'], '1992 оны 1-р сарын 13-нд батлагдсан.');
-        return make(`Халхын голын байлдаан хэдэн онд болсон бэ?`, '1939 он', ['1935 он','1941 он','1945 он'], '1939 оны зун Халхын голд болсон.');
-      }
-
-      if(subject === 'Нийгэм'){
-        if(family===0) return make(`Төрийн эрх мэдлийн хуваарилалтад аль нь хамаарахгүй вэ?`, 'Хэвлэл мэдээлэл', ['Хууль тогтоох','Гүйцэтгэх','Шүүх'], 'Сонгодог гурван эрх мэдэл: хууль тогтоох, гүйцэтгэх, шүүх.');
-        if(family===1) return make(`Эрэлт өсөхөд (бусад хүчин зүйл тогтмол) тэнцвэрт үнэ яах вэ?`, 'Өснө', ['Буурна','Өөрчлөгдөхгүй','Тэг болно'], 'Эрэлт нэмэгдвэл үнэ өсөх хандлагатай.');
-        if(family===2) return make(`Иргэний үндсэн үүрэгт аль нь орох вэ?`, 'Татвар төлөх', ['Сонгуульд нэр дэвших','Жагсаал зохион байгуулах','Намд элсэх'], 'Татвар төлөх нь Үндсэн хуулийн үүрэг.');
-        if(family===3) return make(`Инфляц гэдэг нь юу вэ?`, 'Үнийн ерөнхий түвшний өсөлт', ['Ажилгүйдлийн бууралт','Мөнгөний нийлүүлэлтийн бууралт','Экспортын өсөлт'], 'Худалдан авах чадвар буурч үнэ өсөхийг хэлнэ.');
-        if(family===4) return make(`Ардчилсан нийгмийн гол шинж аль нь вэ?`, 'Чөлөөт, шударга сонгууль', ['Нэг намын монополь','Цензур','Хараат бус бус шүүх'], 'Ардчилалд олон намын тэгш өрсөлдөөн, чөлөөт сонгууль чухал.');
-        if(family===5) return make(`Хүн амын амьжиргааны түвшнийг илэрхийлэх үзүүлэлт аль нь вэ?`, 'Нэг хүнд ногдох ДНБ', ['Далайн түвшнээс дээш өндөр','Жилийн хур тунадас','Цагийн бүс'], 'Эдийн засгийн үзүүлэлтүүдийн нэг нь нэг хүнд ногдох ДНБ.');
-        if(family===6) return make(`Хууль дээдлэх ёс гэдэг нь юу вэ?`, 'Хүн бүр хуулийн өмнө тэгш байх', ['Зөвхөн иргэд хууль сахих','Төр хуулиас дээгүүр байх','Шүүх зөвхөн нэг талд үйлчлэх'], 'Төр, албан тушаалтан, иргэн бүгд хуульд захирагдана.');
-        if(family===7) return make(`Хэрэглэгчийн сонголтод нөлөөлөх хүчин зүйл аль нь вэ?`, 'Орлого ба амт, сонирхол', ['Гаригийн эргэлт','Соронзон орон','Далайн урсгал'], 'Орлого, үнэ, хэрэглээний зуршил сонголтод нөлөөлнө.');
-        if(family===8) return make(`Иргэний нийгмийн нэг чухал бүрдэл аль нь вэ?`, 'Төрийн бус байгууллага', ['Цэргийн анги','Төв банк','Гаалийн газар'], 'ТББ болон олон нийтийн санаачилга иргэний нийгмийн хэсэг.');
-        return make(`Хөдөлмөрийн зах зээл дээр ажил хайж буй боловч ажилгүй байгаа хүнийг юу гэдэг вэ?`, 'Ажилгүй иргэн', ['Хөдөлмөрийн нөөцөөс гадуурх хүн','Тэтгэвэр авагч','Сурагч'], 'Ажил хайж идэвхтэй хандаж буй хүн ажилгүйд тооцогдоно.');
-      }
-
-      if(subject === 'Газар зүй'){
-        if(family===0) return make(`Экваторын урт ойролцоогоор хэдэн км байдаг вэ?`, '40,075 км', ['10,000 км','20,000 км','63,710 км'], 'Дэлхийн экваторын тойргийн урт ~40,075 км.');
-        if(family===1) return make(`Монгол орны хамгийн өндөр цэг аль нь вэ?`, 'Хүйтэн оргил', ['Отгонтэнгэр','Богд хан','Хөвсгөл'], 'Алтай таван богдын Хүйтэн оргил (4,374 м).');
-        if(family===2) return make(`Дэлхийн хамгийн том далай аль нь вэ?`, 'Номхон далай', ['Атлантын далай','Энэтхэгийн далай','Хойд мөсөн далай'], 'Номхон далай талбайгаар хамгийн том.');
-        if(family===3) return make(`Өргөрөг юуг заадаг вэ?`, 'Экватороос хойш эсвэл урагш орших өнцөг', ['Гринвичийн меридианаас зүүн/баруун зай','Далайн гүн','Агаарын даралт'], 'Өргөргийг 0°-аас 90° хооронд хэмжинэ.');
-        if(family===4) return make(`Монгол орны хамгийн том
+const subjects=[
+['Монгол хэл','📖'],['Англи хэл','🌍'],['Физик','⚛️'],['Математик','📐'],['Орос хэл','🇷🇺'],['Биологи','🧬'],['Түүх','🏛️'],['Хими','🧪'],['Нийгэм','👥'],['Газар зүй','🌏']
+];
+// Starter examples are intentionally labeled as demo content, not official exam questions.
+const demo={
+'Монгол хэл':[
+['“Номын сан” холбоо үгийн гол үг аль вэ?',['Номын','Сан','Ном','Холбоо'],'Сан','Нэр үгийн холбоонд гол үг нь “сан”.'],
+['“Уншигч” гэдэг үгийн бүтээврийн дагавар аль вэ?',['-игч','-сан','-аар','-ын'],'-игч','Үйл үгийн үндсэнд -игч дагавар залгаж хүн заасан нэр үг бүтээжээ.'],
+['Эсрэг утгатай хосыг сонго.',['Өндөр–нам','Сайхан–гоё','Хурдан–түргэн','Ухаантай–сэргэлэн'],'Өндөр–нам','Эдгээр нь эсрэг утгатай үгс.']],
+'Англи хэл':[
+['Choose the correct form: She ___ to school every day.',['go','goes','going','gone'],'goes','Present Simple-ийн гуравдугаар биеийн ганц тоонд үйл үг -s/-es авна.'],
+['Choose the synonym of “rapid”.',['Slow','Quick','Quiet','Weak'],'Quick','Rapid гэдэг нь хурдан гэсэн утгатай.'],
+['Complete: If I had time, I ___ more books.',['read','will read','would read','am reading'],'would read','Second conditional: If + past simple, would + verb.']],
+'Физик':[
+['Хүчний SI нэгж аль вэ?',['Жоуль','Ньютон','Ватт','Паскаль'],'Ньютон','Хүчний SI нэгж нь Ньютон (N).'],
+['Хурдыг олох томьёог сонго.',['v=s/t','F=ma','P=A/t','ρ=m/V'],'v=s/t','Дундаж хурд нь замыг хугацаанд хуваасантай тэнцүү.'],
+['Цахилгаан гүйдлийн SI нэгж аль вэ?',['Вольт','Ом','Ампер','Кулон'],'Ампер','Гүйдлийн хүчийг ампераар хэмжинэ.']],
+'Математик':[
+['2x+6=14 бол x хэд вэ?',['2','3','4','5'],'4','2x=14−6=8, тэгэхээр x=4.'],
+['Тэгш өнцөгтийн талбайн томьёо аль вэ?',['S=a+b','S=2(a+b)','S=ab','S=a²'],'S=ab','Талбай нь урт ба өргөний үржвэр.'],
+['√81 утгыг ол.',['7','8','9','10'],'9','9×9=81 тул √81=9.']],
+'Орос хэл':[
+['Выберите правильную форму: Я ___ студент.',['есть','являюсь','быть','буду'],'являюсь','“Я являюсь студентом” нь зөв бүтэцтэй өгүүлбэр.'],
+['Антоним к слову “высокий”:',['Большой','Низкий','Длинный','Широкий'],'Низкий','“Высокий” (өндөр)-ийн эсрэг утга нь “низкий” (нам).'],
+['Выберите множественное число слова “книга”.',['книги','книг','книгой','книге'],'книги','“Книга” үгийн олон тооны хэлбэр нь “книги”.']],
+'Биологи':[
+['Эсийн энерги үүсгэхэд гол үүрэгтэй эрхтэнцэр аль вэ?',['Рибосом','Митохондри','Бөөм','Вакуоль'],'Митохондри','Митохондри нь эсийн амьсгал, АТФ үүсэлтэд оролцоно.'],
+['Удамшлын мэдээлэл голчлон хаана хадгалагддаг вэ?',['ДНХ','Өөх тос','Ус','Глюкоз'],'ДНХ','ДНХ нь удамшлын мэдээллийг агуулдаг.'],
+['Фотосинтез явагдах эрхтэнцэр аль вэ?',['Лизосом','Хлоропласт','Гольджийн аппарат','Рибосом'],'Хлоропласт','Хлоропласт дахь хлорофилл гэрлийн энергийг шингээнэ.']],
+'Түүх':[
+['Их Монгол Улс хэдэн онд байгуулагдсан бэ?',['1206','1227','1189','1260'],'1206','1206 онд Их хуралдайгаар Тэмүжинг Чингис хаанд өргөмжилсөн.'],
+['Монгол Улс НҮБ-д хэдэн онд элссэн бэ?',['1945','1961','1990','2000'],'1961','Монгол Улс 1961 онд НҮБ-ын гишүүн болсон.'],
+['Монголын ардчилсан хувьсгал хэдэн онд эхэлсэн бэ?',['1984','1989','1992','2000'],'1989','1989 оны ардчилсан хөдөлгөөн Монголын улс төрийн өөрчлөлтийн эхлэл болсон.']],
+'Хими':[
+['Усны химийн томьёо аль вэ?',['CO₂','H₂O','O₂','NaCl'],'H₂O','Усны молекул хоёр устөрөгч, нэг хүчилтөрөгчөөс тогтоно.'],
+['pH=7 орчин ямар шинжтэй вэ?',['Хүчиллэг','Суурилаг','Саармаг','Исэлдүүлэгч'],'Саармаг','25°C орчимд pH 7 нь саармаг орчин.'],
+['Хүчилтөрөгчийн химийн тэмдэг аль вэ?',['H','O','C','N'],'O','Хүчилтөрөгчийн химийн тэмдэг O.']],
+'Нийгэм':[
+['Ардчиллын үндсэн зарчмын нэгийг сонго.',['Нэг хүний засаглал','Иргэдийн оролцоо','Эрх мэдлийг өвлүүлэх','Хэвлэлийг хориглох'],'Иргэдийн оролцоо','Ардчилалд иргэд төрийн үйл хэрэгт оролцох эрхтэй.'],
+['Монгол Улсын Үндсэн хууль хэдэн онд батлагдсан бэ?',['1990','1992','1996','2000'],'1992','Шинэ Үндсэн хууль 1992 оны нэгдүгээр сарын 13-нд батлагдсан.'],
+['Зах зээлийн эдийн засагт үнэ голчлон юугаар тогтдог вэ?',['Эрэлт ба нийлүүлэлт','Зөвхөн төр','Цаг агаар','Санамсаргүй байдлаар'],'Эрэлт ба нийлүүлэлт','Зах зээлийн үнэ эрэлт, нийлүүлэлтийн харилцан үйлчлэлээр бүрэлдэнэ.']],
+'Газар зүй':[
+['Дэлхийн хамгийн том далай аль вэ?',['Атлантын','Энэтхэгийн','Номхон','Хойд мөсөн'],'Номхон','Номхон далай нь талбайгаар хамгийн том далай.'],
+['Газрын зургийн масштаб юуг илэрхийлдэг вэ?',['Өндөршил','Бодит зай ба зураг дээрх зайны харьцаа','Агаарын даралт','Хүн амын нягтрал'],'Бодит зай ба зураг дээрх зайны харьцаа','Масштаб нь газрын зураг дээрх зай бодит зайтай ямар харьцаатайг харуулна.'],
+['Экватор дэлхийг ямар хагас бөмбөрцөгт хуваадаг вэ?',['Зүүн ба баруун','Хойд ба өмнөд','Хуурай ба усан','Өндөр ба нам'],'Хойд ба өмнөд','Экватор дэлхийг хойд болон өмнөд хагас бөмбөрцөгт хуваана.']]
+};
+let currentSubject='',currentVariant=0,questions=[],answers={},qIndex=0,user=localStorage.getItem('examUser')||'';
+const $=id=>document.getElementById(id);
+function renderSubjects(){ $('subjectGrid').innerHTML=subjects.map(([s,e])=>`<div class="subject" onclick="selectSubject('${s}')"><div class="emoji">${e}</div><h3>${s}</h3><small>4 хувилбар · 45 асуулт</small></div>`).join('');}
+function selectSubject(s){currentSubject=s;$('chosenSubject').textContent=s+' шалгалт';$('variantGrid').innerHTML=['А','Б','В','Г'].map((v,i)=>`<button class="variant" onclick="startExam(${i})"><span class="pill">${v} хувилбар</span><h3>${s}</h3><small>45 асуулт · Демо шалгалт</small></button>`).join('');$('variantPanel').classList.remove('hidden');$('variantPanel').scrollIntoView({behavior:'smooth'});}
+function closeVariants(){$('variantPanel').classList.add('hidden')}
+function startExam(v){currentVariant=v;answers={};qIndex=0;let base=demo[currentSubject];questions=Array.from({length:45},(_,i)=>{let item=base[(i+v)%base.length];return {q:item[0]+(i>=base.length?' (давтлага)':''),opts:item[1],a:item[2],exp:item[3]};});$('results').classList.add('hidden');$('exam').classList.remove('hidden');renderQuestion();$('exam').scrollIntoView({behavior:'smooth'});}
+function renderQuestion(){let q=questions[qIndex];$('exam').innerHTML=`<div class="row"><div><span class="pill">${currentSubject} · ${['А','Б','В','Г'][currentVariant]} хувилбар</span><h2 style="margin:8px 0">Шалгалт</h2></div><span class="muted">${Object.keys(answers).length}/45 хариулсан</span></div><div class="row" style="margin:12px 0"><b>Асуулт ${qIndex+1} / 45</b><div class="progress"><div style="width:${(qIndex+1)/45*100}%"></div></div></div><div class="question-card"><h3>${q.q}</h3>${q.opts.map(o=>`<label class="option"><input type="radio" name="answer" value="${escapeHtml(o)}" ${answers[qIndex]===o?'checked':''} onchange="answers[${qIndex}]=this.value"><span>${escapeHtml(o)}</span></label>`).join('')}</div><div class="qnav">${questions.map((_,i)=>`<button class="${i===qIndex?'current':answers[i]?'done':''}" onclick="qIndex=${i};renderQuestion()">${i+1}</button>`).join('')}</div><div class="row" style="margin-top:18px"><button class="ghost" onclick="move(-1)" ${qIndex===0?'disabled':''}>← Өмнөх</button><button onclick="${qIndex===44?'finishExam()':'move(1)'}">${qIndex===44?'Шалгалт дуусгах':'Дараах →'}</button></div><p class="muted">Анхаар: энэ хувилбар нь интерфейсийн туршилтын жишээ асуултуудтай.</p>`;}
+function move(d){qIndex=Math.max(0,Math.min(44,qIndex+d));renderQuestion();}
+async function finishExam(){if(!confirm('Шалгалтаа дуусгаж дүнгээ харах уу?'))return;let correct=0;questions.forEach((q,i)=>{if(answers[i]===q.a)correct++});let wrong=questions.map((q,i)=>({...q,user:answers[i]||'Хариулаагүй',n:i+1})).filter(q=>q.user!==q.a);let percent=Math.round(correct/45*100);$('results').innerHTML=`<div class="result-card"><span class="pill">Шалгалтын дүн</span><h2>${currentSubject} · ${['А','Б','В','Г'][currentVariant]}</h2><div style="font-size:48px;font-weight:900;color:var(--primary)">${correct}/45</div><h3>${percent}% зөв</h3><p class="muted">Зөв: ${correct} · Алдсан / хариулаагүй: ${wrong.length}</p><div class="progress"><div style="width:${percent}%"></div></div><button class="ghost" style="margin-top:18px" onclick="startExam(currentVariant)">Дахин эхлэх</button></div><h3 style="margin-top:24px">Алдсан асуултын тайлбар</h3>${wrong.length?wrong.map(q=>`<div class="answer-row wrong"><b>${q.n}. ${q.q}</b><p>Таны хариулт: ${escapeHtml(q.user)}</p><p>Зөв хариулт: <b>${escapeHtml(q.a)}</b></p><p class="muted">${q.exp}</p></div>`).join(''):'<div class="answer-row correct">Баяр хүргэе! Алдаагүй гүйцэтгэл.</div>'}`;$('exam').classList.add('hidden');$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth'});let history=JSON.parse(localStorage.getItem('examHistory')||'[]');history.push({subject:currentSubject,variant:currentVariant,correct,at:new Date().toLocaleString('mn-MN')});localStorage.setItem('examHistory',JSON.stringify(history));const activeUser=user||localStorage.getItem('examUser')||'Зочин сурагч';const {error}=await sb.from('exam_history').insert({username:activeUser,subject:currentSubject,variant:['А','Б','В','Г'][currentVariant]||'А',correct,total:questions.length});if(error)console.error('exam_history error:',error.message);}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));}
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');['home','guide','feedback','account'].forEach(p=>$(p).classList.toggle('hidden',p!==b.dataset.page));}));
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();let name=$('username').value.trim(),pass=$('password').value;if(!name||pass.length<4)return;let saved=JSON.parse(localStorage.getItem('examAccounts')||'{}');if(saved[name]&&saved[name]!==pass){alert('Нууц үг буруу байна.');return;}saved[name]=pass;localStorage.setItem('examAccounts',JSON.stringify(saved));user=name;localStorage.setItem('examUser',user);updateAccount();});
+function updateAccount(){if(user){$('accountTitle').textContent='Сайн байна уу, '+user+'!';$('loginForm').classList.add('hidden');$('userInfo').classList.remove('hidden');$('welcome').textContent='Таны шалгалтын үр дүн энэ төхөөрөмжид болон Supabase-д хадгалагдана.';$('accountNav').textContent=user;}else{$('accountTitle').textContent='Нэвтрэх / Бүртгүүлэх';$('loginForm').classList.remove('hidden');$('userInfo').classList.add('hidden');$('accountNav').textContent='Нэвтрэх';}}
+function logout(){user='';localStorage.removeItem('examUser');updateAccount();}
+$('feedbackForm').addEventListener('submit',async e=>{e.preventDefault();const rating=Number($('rating').value);const comment=$('comment').value.trim();let f=JSON.parse(localStorage.getItem('examFeedback')||'[]');f.push({rating,comment,at:new Date().toISOString()});localStorage.setItem('examFeedback',JSON.stringify(f));const activeUser=user||localStorage.getItem('examUser')||'Зочин сурагч';const {error}=await sb.from('exam_feedback').insert({user_name:activeUser,rating,comment});if(error){$('feedbackMsg').textContent='Хадгалахад алдаа гарлаа: '+error.message;return;}$('feedbackMsg').textContent='Баярлалаа! Таны үнэлгээ амжилттай хадгалагдлаа.';$('comment').value='';});
+renderSubjects();updateAccount();
+</script></body></html>
