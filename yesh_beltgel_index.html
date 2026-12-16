@@ -1,801 +1,96 @@
-<!DOCTYPE html>
-<html lang="mn">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ЭЕШ Цахим Сорил - 12-р Анги</title>
-    <style>
-        :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --text-muted: #64748b;
-            --border: #e2e8f0;
-            --success: #16a34a;
-            --danger: #dc2626;
-            --font-size: 16px;
-        }
-
-        /* ХБИ-д зориулсан өндөр ялгаралтай горим */
-        body.high-contrast {
-            --primary: #ffff00;
-            --primary-dark: #e6e600;
-            --bg: #000000;
-            --card: #121212;
-            --text: #ffffff;
-            --text-muted: #d4d4d4;
-            --border: #ffff00;
-            --success: #00ff00;
-            --danger: #ff4444;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: var(--bg);
-            color: var(--text);
-            font-size: var(--font-size);
-            line-height: 1.6;
-            transition: all 0.2s ease;
-        }
-
-        /* Хүртээмжийн удирдлагын самбар (ХБИ) */
-        .a11y-bar {
-            background: #1e293b;
-            color: #fff;
-            padding: 8px 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px;
-            font-size: 14px;
-        }
-
-        .a11y-controls button {
-            background: #334155;
-            color: #fff;
-            border: 1px solid #475569;
-            padding: 4px 10px;
-            border-radius: 4px;
-            cursor: pointer;
-            margin-left: 5px;
-        }
-
-        .a11y-controls button:hover {
-            background: #475569;
-        }
-
-        /* Толгой хэсэг */
-        header {
-            background: var(--card);
-            border-bottom: 2px solid var(--border);
-            padding: 15px 5%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--primary);
-        }
-
-        nav {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
-
-        nav button {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--text);
-            padding: 8px 15px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-weight: 500;
-        }
-
-        nav button.active, nav button:hover {
-            background: var(--primary);
-            color: #fff;
-            border-color: var(--primary);
-        }
-
-        body.high-contrast nav button.active,
-        body.high-contrast nav button:hover {
-            color: #000;
-        }
-
-        .container {
-            max-width: 1100px;
-            margin: 30px auto;
-            padding: 0 20px;
-        }
-
-        .card {
-            background: var(--card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 25px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-        }
-
-        .hidden {
-            display: none !important;
-        }
-
-        /* Форм ба Товчнууд */
-        input, select, textarea {
-            width: 100%;
-            padding: 12px;
-            margin: 8px 0 16px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: var(--bg);
-            color: var(--text);
-            font-size: inherit;
-        }
-
-        .btn {
-            background: var(--primary);
-            color: #fff;
-            border: none;
-            padding: 12px 24px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 1rem;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        body.high-contrast .btn {
-            color: #000;
-        }
-
-        .btn:hover {
-            background: var(--primary-dark);
-        }
-
-        .btn-outline {
-            background: transparent;
-            border: 2px solid var(--primary);
-            color: var(--primary);
-        }
-
-        /* Хичээлүүдийн жагсаалт */
-        .subjects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .subject-card {
-            background: var(--card);
-            border: 2px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
-            text-align: center;
-            cursor: pointer;
-            transition: transform 0.2s, border-color 0.2s;
-        }
-
-        .subject-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--primary);
-        }
-
-        .variant-btns {
-            display: flex;
-            gap: 10px;
-            margin-top: 15px;
-            flex-wrap: wrap;
-        }
-
-        /* Шалгалтын хэсэг */
-        .exam-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            background: var(--card);
-            padding: 15px;
-            border-bottom: 2px solid var(--border);
-            z-index: 10;
-            margin-bottom: 20px;
-        }
-
-        .timer {
-            font-size: 1.25rem;
-            font-weight: bold;
-            color: var(--danger);
-        }
-
-        .question-box {
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-        }
-
-        .question-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 12px;
-        }
-
-        .speak-btn {
-            background: #e0f2fe;
-            color: #0369a1;
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            white-space: nowrap;
-        }
-
-        .options label {
-            display: block;
-            padding: 12px;
-            margin: 8px 0;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            cursor: pointer;
-        }
-
-        .options label:hover {
-            border-color: var(--primary);
-        }
-
-        .options input[type="radio"] {
-            width: auto;
-            margin: 0 10px 0 0;
-        }
-
-        /* Алдааны шинжилгээ */
-        .mistake-card {
-            border-left: 5px solid var(--danger);
-            background: rgba(220, 38, 38, 0.05);
-            padding: 15px;
-            margin-bottom: 15px;
-            border-radius: 6px;
-        }
-
-        /* YouTube хэсэг */
-        .video-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-            margin-top: 15px;
-        }
-
-        .video-wrapper {
-            position: relative;
-            padding-bottom: 56.25%;
-            height: 0;
-            overflow: hidden;
-            border-radius: 8px;
-        }
-
-        .video-wrapper iframe {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            border: 0;
-        }
-
-        /* Одтой үнэлгээ */
-        .stars {
-            display: flex;
-            gap: 8px;
-            font-size: 2rem;
-            cursor: pointer;
-            margin: 10px 0;
-        }
-
-        .star {
-            color: #cbd5e1;
-        }
-
-        .star.selected {
-            color: #f59e0b;
-        }
-
-        .feedback-item {
-            border-bottom: 1px solid var(--border);
-            padding: 12px 0;
-        }
-    </style>
-</head>
-<body>
-
-    <!-- ХБИ-д зориулсан хүртээмжийн хэсэг -->
-    <div class="a11y-bar" role="region" aria-label="Хүртээмжийн тохиргоо">
-        <span>♿ ХБИ-д зориулсан тохиргоо:</span>
-        <div class="a11y-controls">
-            <button onclick="changeFontSize(-2)" aria-label="Үсэг жижигрүүлэх">А-</button>
-            <button onclick="changeFontSize(2)" aria-label="Үсэг томруулах">А+</button>
-            <button onclick="toggleContrast()" aria-label="Өндөр ялгарал солих">🌓 Өндөр ялгарал</button>
-            <button onclick="stopSpeech()" aria-label="Уншихыг зогсоох">🔇 Дуу зогсоох</button>
-        </div>
-    </div>
-
-    <!-- Толгой цэс -->
-    <header>
-        <div class="logo">🎓 ЭЕШ-2026 Сорил</div>
-        <nav id="mainNav" class="hidden">
-            <button onclick="showSection('subjectsSection')" id="nav-subjects" class="active">📚 Хичээлүүд</button>
-            <button onclick="showSection('guideSection')" id="nav-guide">📺 Ашиглах заавар</button>
-            <button onclick="showSection('feedbackSection')" id="nav-feedback">⭐ Санал хүсэлт</button>
-            <button onclick="logout()" style="color: var(--danger);">🚪 Гарах (<span id="userDisplay"></span>)</button>
-        </nav>
-    </header>
-
-    <div class="container">
-
-        <!-- 1. НЭВТРЭХ ХЭСЭГ -->
-        <section id="loginSection" class="card" style="max-width: 480px; margin: 40px auto;">
-            <h2 style="margin-bottom: 10px;">Системд нэвтрэх</h2>
-            <p style="color: var(--text-muted); margin-bottom: 20px;">12-р ангийн ЭЕШ-ын сорилд оролцохын тулд мэдээллээ оруулна уу.</p>
-            <form onsubmit="handleLogin(event)">
-                <label for="studentName">Сурагчийн овог, нэр:</label>
-                <input type="text" id="studentName" required placeholder="Жишээ: Б.Болд">
-
-                <label for="studentClass">Анги, бүлэг:</label>
-                <input type="text" id="studentClass" required placeholder="Жишээ: 12А">
-
-                <button type="submit" class="btn" style="width: 100%; justify-content: center;">Нэвтрэх</button>
-            </form>
-        </section>
-
-        <!-- 2. ХИЧЭЭЛ БА ВАРИАНТ СОНГОХ -->
-        <section id="subjectsSection" class="hidden">
-            <div class="card">
-                <h2>ЭЕШ-ын 10 хичээл (Хичээл тус бүр 4 варианттай)</h2>
-                <p style="color: var(--text-muted);">Хичээлээ сонгоод 45 асуулттай, давтагдахгүй хувилбараар шалгалтаа өгнө үү.</p>
-                <div class="subjects-grid" id="subjectsList"></div>
-            </div>
-
-            <!-- Вариант сонгох хайрцаг -->
-            <div id="variantModal" class="card hidden" style="border-color: var(--primary);">
-                <h3 id="selectedSubjectTitle">Хичээл</h3>
-                <p style="margin-top: 5px;">Доорх 4 вариантаас нэгийг сонгоно уу (Вариант бүр 45 асуулттай, 60 минут):</p>
-                <div class="variant-btns">
-                    <button class="btn" onclick="startExam(1)">Вариант 1 (45 асуулт)</button>
-                    <button class="btn" onclick="startExam(2)">Вариант 2 (45 асуулт)</button>
-                    <button class="btn" onclick="startExam(3)">Вариант 3 (45 асуулт)</button>
-                    <button class="btn" onclick="startExam(4)">Вариант 4 (45 асуулт)</button>
-                </div>
-            </div>
-        </section>
-
-        <!-- 3. ШАЛГАЛТ ӨГӨХ ХЭСЭГ -->
-        <section id="examSection" class="hidden">
-            <div class="exam-header">
-                <div>
-                    <h3 id="examTitle">Хичээл - Вариант</h3>
-                    <small id="answeredCount">Хариулсан: 0 / 45</small>
-                </div>
-                <div class="timer" id="timerDisplay">60:00</div>
-                <button class="btn" onclick="submitExam()">Дуусгах & Дүн харах</button>
-            </div>
-
-            <div id="questionsContainer"></div>
-
-            <div style="text-align: center; margin: 30px 0;">
-                <button class="btn" onclick="submitExam()">Шалгалтыг дуусгаж дүнгээ шалгах</button>
-            </div>
-        </section>
-
-        <!-- 4. ШАЛГАЛТЫН ДҮН БА АЛДААНЫ ШИНЖИЛГЭЭ -->
-        <section id="resultSection" class="hidden">
-            <div class="card" style="text-align: center;">
-                <h2>🎉 Шалгалтын дүн</h2>
-                <h1 id="scoreDisplay" style="font-size: 3rem; color: var(--primary); margin: 15px 0;">0 / 45</h1>
-                <p id="percentDisplay" style="font-size: 1.2rem; margin-bottom: 20px;"></p>
-                <button class="btn" onclick="showSection('subjectsSection')">Өөр хичээл сонгох</button>
-            </div>
-
-            <div class="card">
-                <h3 style="margin-bottom: 15px; color: var(--danger);">❌ Алдсан асуултуудын шинжилгээ</h3>
-                <p style="color: var(--text-muted); margin-bottom: 15px;">Таны буруу хариулсан болон хариулаагүй орхисон асуултууд:</p>
-                <div id="mistakesContainer"></div>
-            </div>
-        </section>
-
-        <!-- 5. YOUTUBE АШИГЛАХ ЗААВАР -->
-        <section id="guideSection" class="hidden">
-            <div class="card">
-                <h2>📺 Вебсайт ашиглах болон ЭЕШ-д бэлдэх видео заавар</h2>
-                <p style="color: var(--text-muted); margin-bottom: 15px;">Доорх заавар бичлэгүүдийг үзэж системээ хэрхэн бүрэн ашиглахтай танилцана уу.</p>
-                
-                <div class="video-grid">
-                    <div>
-                        <h4>1. ЭЕШ 800 оноо авах шилдэг аргууд</h4>
-                        <div class="video-wrapper">
-                            <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ" title="ЭЕШ зөвлөгөө" allowfullscreen></iframe>
-                        </div>
-                        <p style="font-size: 0.9rem; margin-top: 8px; color: var(--text-muted);">*Тайлбар: Та өөрийн хүссэн YouTube бичлэгийн embed линкийг энд сольж тавих боломжтой.</p>
-                    </div>
-                    <div>
-                        <h4>2. Систем ашиглах зааварчилгаа</h4>
-                        <ul style="padding-left: 20px; margin-top: 10px; line-height: 2;">
-                            <li><strong>Алхам 1:</strong> Нэр, ангиа бичиж нэвтэрнэ.</li>
-                            <li><strong>Алхам 2:</strong> 10 хичээлээс сонгож 1-4 вариантын нэгийг эхлүүлнэ.</li>
-                            <li><strong>Алхам 3:</strong> Харааны бэрхшээлтэй бол дээд цэсний <em>"Өндөр ялгарал"</em> болон асуултын хажуугийн <em>"🔊 Унших"</em> товчийг ашиглана.</li>
-                            <li><strong>Алхам 4:</strong> Шалгалтаа дуусгаад алдсан асуулт бүрээ зөв хариулттай нь тулгаж харна.</li>
-                        </ul>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 6. САНАЛ ХҮСЭЛТ БА ҮНЭЛГЭЭ -->
-        <section id="feedbackSection" class="hidden">
-            <div class="card">
-                <h2>⭐ Санал хүсэлт илгээх & Үнэлгээ өгөх</h2>
-                <p style="color: var(--text-muted);">Вебсайтын талаарх сэтгэгдэл, сайжруулах саналаа үлдээнэ үү.</p>
-
-                <div class="stars" id="starContainer" role="radiogroup" aria-label="Үнэлгээ өгөх">
-                    <span class="star" onclick="setRating(1)">★</span>
-                    <span class="star" onclick="setRating(2)">★</span>
-                    <span class="star" onclick="setRating(3)">★</span>
-                    <span class="star" onclick="setRating(4)">★</span>
-                    <span class="star" onclick="setRating(5)">★</span>
-                </div>
-
-                <textarea id="feedbackText" rows="4" placeholder="Таны санал хүсэлт..."></textarea>
-                <button class="btn" onclick="submitFeedback()">Илгээх</button>
-
-                <h3 style="margin-top: 30px; margin-bottom: 10px;">Сурагчдын үнэлгээнүүд</h3>
-                <div id="feedbackList"></div>
-            </div>
-        </section>
-
-    </div>
-
-    <script>
-        // 10 ХИЧЭЭЛИЙН ЖАГСААЛТ
-        const SUBJECTS = [
-            { id: 'mongolian', name: 'Монгол хэл', icon: '📖' },
-            { id: 'english', name: 'Англи хэл', icon: '🇬🇧' },
-            { id: 'physics', name: 'Физик', icon: '⚛️' },
-            { id: 'math', name: 'Математик', icon: '📐' },
-            { id: 'russian', name: 'Орос хэл', icon: '🇷🇺' },
-            { id: 'biology', name: 'Биологи', icon: '🧬' },
-            { id: 'history', name: 'Түүх', icon: '🏛️' },
-            { id: 'chemistry', name: 'Хими', icon: '🧪' },
-            { id: 'social', name: 'Нийгэм судлал', icon: '⚖️' },
-            { id: 'geography', name: 'Газар зүй', icon: '🌍' }
-        ];
-
-        // ЖИШЭЭ БОДИТ АСУУЛТУУДЫН САН (Вариант бүрд давтагдахгүй 45 асуулт үүсгэх суурь)
-        const SAMPLE_BANK = {
-            mongolian: [
-                { q: "Монгол бичгийн цагаан толгой хэдэн үсэгтэй вэ?", opts: ["29", "35", "30", "32"], ans: 2 },
-                { q: "“Нууц товчоо” зохиол хэдэн онд бичигдэж дууссан бэ?", opts: ["1240", "1206", "1227", "1260"], ans: 0 },
-                { q: "Эгшиг зохицох ёсны эсрэг бичигддэг үг аль нь вэ?", opts: ["Аав", "Ээж", "Тэнхим", "Ном"], ans: 2 }
-            ],
-            math: [
-                { q: "x² - 5x + 6 = 0 тэгшитгэлийн шийдүүдийг ол.", opts: ["2 ба 3", "-2 ба -3", "1 ба 6", "-1 ба 6"], ans: 0 },
-                { q: "sin(30°) хэдтэй тэнцүү вэ?", opts: ["1", "0.5", "√3/2", "0"], ans: 1 },
-                { q: "Гурвалжны дотоод өнцгүүдийн нийлбэр хэдэн градус вэ?", opts: ["90°", "360°", "180°", "270°"], ans: 2 }
-            ],
-            english: [
-                { q: "Choose the correct form: She ___ to school every day.", opts: ["go", "goes", "going", "gone"], ans: 1 },
-                { q: "What is the past participle of 'write'?", opts: ["wrote", "writing", "written", "writes"], ans: 2 }
-            ],
-            physics: [
-                { q: "Хүчний нэгж юу вэ?", opts: ["Жоуль", "Ватт", "Ньютон", "Паскаль"], ans: 2 },
-                { q: "Гэрлийн вакуум дахь хурд хэд вэ?", opts: ["3×10⁸ м/с", "3×10⁶ м/с", "340 м/с", "1500 м/с"], ans: 0 }
-            ],
-            history: [
-                { q: "Их Монгол Улс хэдэн онд байгуулагдсан бэ?", opts: ["1189", "1206", "1227", "1271"], ans: 1 },
-                { q: "Хүннү гүрнийг хэн үндэслэсэн бэ?", opts: ["Түмэн шаньюй", "Модун шаньюй", "Чингис хаан", "Билгэ хаан"], ans: 1 }
-            ]
-        };
-
-        let currentUser = null;
-        let selectedSubject = null;
-        let currentExamQuestions = [];
-        let userAnswers = {};
-        let timerInterval = null;
-        let currentRating = 5;
-
-        // ХУУДАС АЧААЛАГДАХ ҮЕД
-        window.onload = () => {
-            const savedUser = localStorage.getItem('eyesh_user');
-            if (savedUser) {
-                currentUser = JSON.parse(savedUser);
-                initApp();
-            }
-            renderFeedbacks();
-        };
-
-        // НЭВТРЭХ
-        function handleLogin(e) {
-            e.preventDefault();
-            const name = document.getElementById('studentName').value.trim();
-            const sClass = document.getElementById('studentClass').value.trim();
-            currentUser = { name, class: sClass };
-            localStorage.setItem('eyesh_user', JSON.stringify(currentUser));
-            initApp();
-        }
-
-        function initApp() {
-            document.getElementById('loginSection').classList.add('hidden');
-            document.getElementById('mainNav').classList.remove('hidden');
-            document.getElementById('userDisplay').textContent = `${currentUser.name} (${currentUser.class})`;
-            renderSubjects();
-            showSection('subjectsSection');
-        }
-
-        function logout() {
-            localStorage.removeItem('eyesh_user');
-            location.reload();
-        }
-
-        // ЦЭС ХООРОНД ШИЛЖИХ
-        function showSection(sectionId) {
-            ['subjectsSection', 'examSection', 'resultSection', 'guideSection', 'feedbackSection'].forEach(id => {
-                document.getElementById(id).classList.add('hidden');
-            });
-            document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('active'));
-            
-            document.getElementById(sectionId).classList.remove('hidden');
-            if (sectionId === 'subjectsSection') document.getElementById('nav-subjects').classList.add('active');
-            if (sectionId === 'guideSection') document.getElementById('nav-guide').classList.add('active');
-            if (sectionId === 'feedbackSection') document.getElementById('nav-feedback').classList.add('active');
-            stopSpeech();
-        }
-
-        // 10 ХИЧЭЭЛ ХАРУУЛАХ
-        function renderSubjects() {
-            const grid = document.getElementById('subjectsList');
-            grid.innerHTML = SUBJECTS.map(sub => `
-                <div class="subject-card" onclick="selectSubject('${sub.id}', '${sub.name}')">
-                    <div style="font-size: 2.5rem; margin-bottom: 10px;">${sub.icon}</div>
-                    <h3>${sub.name}</h3>
-                    <small style="color: var(--text-muted);">4 вариант • 180 асуулт</small>
-                </div>
-            `).join('');
-        }
-
-        function selectSubject(id, name) {
-            selectedSubject = { id, name };
-            document.getElementById('selectedSubjectTitle').textContent = `📚 ${name} - Вариант сонгох`;
-            const modal = document.getElementById('variantModal');
-            modal.classList.remove('hidden');
-            modal.scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // ВАРИАНТ БҮРД ДАВТАГДАХГҮЙ 45 АСУУЛТ БЭЛТГЭХ
-        function generateUnique45Questions(subjectId, subjectName, variantNum) {
-            const questions = [];
-            const baseList = SAMPLE_BANK[subjectId] || [];
-            const usedTexts = new Set();
-
-            // Вариант бүрд өөр өөр дараалал, өөр өгөгдөлтэй 45 асуулт үүсгэнэ
-            for (let i = 1; i <= 45; i++) {
-                let qObj;
-                const sampleIdx = (i - 1) + (variantNum - 1) * 45;
-                
-                if (sampleIdx < baseList.length) {
-                    qObj = { ...baseList[sampleIdx], id: i };
-                } else {
-                    // Вариант 1-4 тус бүрд давтагдахгүй бодлого/асуулт үүсгэх
-                    const numA = (variantNum * 13 + i * 3);
-                    const numB = (variantNum * 7 + i * 2);
-                    const correctVal = numA + numB;
-                    
-                    qObj = {
-                        id: i,
-                        q: `[Вариант ${variantNum} - Асуулт №${i}] ${subjectName}: Хэрэв үндсэн үзүүлэлт X = ${numA} ба өөрчлөлт Y = ${numB} бол нийлбэр утгыг олно уу?`,
-                        opts: [
-                            `${correctVal}`,
-                            `${correctVal + 5}`,
-                            `${correctVal - 4}`,
-                            `${numA * 2}`
-                        ],
-                        ans: 0
-                    };
-                    // Хариултын байрлалыг вариант бүр дээр өөрчлөх
-                    const shift = (i + variantNum) % 4;
-                    const correctText = qObj.opts[0];
-                    qObj.opts.splice(0, 1);
-                    qObj.opts.splice(shift, 0, correctText);
-                    qObj.ans = shift;
-                }
-
-                // Давхардал шалгах
-                if (!usedTexts.has(qObj.q)) {
-                    usedTexts.add(qObj.q);
-                    questions.push(qObj);
-                }
-            }
-            return questions;
-        }
-
-        // ШАЛГАЛТ ЭХЛҮҮЛЭХ
-        function startExam(variantNum) {
-            userAnswers = {};
-            currentExamQuestions = generateUnique45Questions(selectedSubject.id, selectedSubject.name, variantNum);
-            
-            document.getElementById('examTitle').textContent = `${selectedSubject.name} — Вариант ${variantNum}`;
-            document.getElementById('answeredCount').textContent = `Хариулсан: 0 / 45`;
-
-            const container = document.getElementById('questionsContainer');
-            container.innerHTML = currentExamQuestions.map((item, idx) => `
-                <div class="question-box">
-                    <div class="question-top">
-                        <strong>${idx + 1}. ${item.q}</strong>
-                        <button type="button" class="speak-btn" onclick="speakQuestion(${idx})" aria-label="Асуултыг унших">🔊 Унших</button>
-                    </div>
-                    <div class="options">
-                        ${item.opts.map((opt, optIdx) => `
-                            <label>
-                                <input type="radio" name="q_${idx}" value="${optIdx}" onchange="recordAnswer(${idx}, ${optIdx})">
-                                ${['A', 'B', 'C', 'D'][optIdx]}) ${opt}
-                            </label>
-                        `).join('')}
-                    </div>
-                </div>
-            `).join('');
-
-            showSection('examSection');
-            startTimer(60 * 60); // 60 минут
-        }
-
-        function recordAnswer(qIdx, optIdx) {
-            userAnswers[qIdx] = optIdx;
-            document.getElementById('answeredCount').textContent = `Хариулсан: ${Object.keys(userAnswers).length} / 45`;
-        }
-
-        // ЦАГ ТООЛУУР
-        function startTimer(seconds) {
-            clearInterval(timerInterval);
-            let remaining = seconds;
-            timerInterval = setInterval(() => {
-                remaining--;
-                const mins = Math.floor(remaining / 60);
-                const secs = remaining % 60;
-                document.getElementById('timerDisplay').textContent = 
-                    `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-                if (remaining <= 0) {
-                    clearInterval(timerInterval);
-                    submitExam();
-                }
-            }, 1000);
-        }
-
-        // ШАЛГАЛТ ДУУСГАХ БА АЛДАА ХАРУУЛАХ
-        function submitExam() {
-            clearInterval(timerInterval);
-            stopSpeech();
-
-            let score = 0;
-            const mistakes = [];
-
-            currentExamQuestions.forEach((item, idx) => {
-                const chosen = userAnswers[idx];
-                if (chosen === item.ans) {
-                    score++;
-                } else {
-                    mistakes.push({
-                        number: idx + 1,
-                        question: item.q,
-                        userChoice: chosen !== undefined ? `${['A', 'B', 'C', 'D'][chosen]}) ${item.opts[chosen]}` : 'Хариулаагүй орхисон',
-                        correctChoice: `${['A', 'B', 'C', 'D'][item.ans]}) ${item.opts[item.ans]}`
-                    });
-                }
-            });
-
-            const percent = Math.round((score / 45) * 100);
-            document.getElementById('scoreDisplay').textContent = `${score} / 45`;
-            document.getElementById('percentDisplay').textContent = `Гүйцэтгэлийн хувь: ${percent}% | Алдсан: ${mistakes.length} асуулт`;
-
-            const mistakesContainer = document.getElementById('mistakesContainer');
-            if (mistakes.length === 0) {
-                mistakesContainer.innerHTML = `<p style="color: var(--success); font-weight: bold;">Гайхалтай! Та нэг ч алдаа гаргалгүй 100% зөв хариуллаа.</p>`;
-            } else {
-                mistakesContainer.innerHTML = mistakes.map(m => `
-                    <div class="mistake-card">
-                        <p><strong>${m.number}-р асуулт:</strong> ${m.question}</p>
-                        <p style="color: var(--danger); margin-top: 6px;">✖ Таны хариулт: <strong>${m.userChoice}</strong></p>
-                        <p style="color: var(--success);">✔ Зөв хариулт: <strong>${m.correctChoice}</strong></p>
-                    </div>
-                `).join('');
-            }
-
-            showSection('resultSection');
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
-
-        // ХБИ-Д ЗОРИУЛСАН ФУНКЦҮҮД
-        let currentFont = 16;
-        function changeFontSize(delta) {
-            currentFont = Math.min(24, Math.max(14, currentFont + delta));
-            document.documentElement.style.setProperty('--font-size', currentFont + 'px');
-        }
-
-        function toggleContrast() {
-            document.body.classList.toggle('high-contrast');
-        }
-
-        function speakQuestion(idx) {
-            stopSpeech();
-            const item = currentExamQuestions[idx];
-            const textToRead = `${idx + 1}-р асуулт. ${item.q}. Хариултууд: A: ${item.opts[0]}. B: ${item.opts[1]}. C: ${item.opts[2]}. D: ${item.opts[3]}.`;
-            const utterance = new SpeechSynthesisUtterance(textToRead);
-            utterance.rate = 0.95;
-            window.speechSynthesis.speak(utterance);
-        }
-
-        function stopSpeech() {
-            if ('speechSynthesis' in window) {
-                window.speechSynthesis.cancel();
-            }
-        }
-
-        // САНАЛ ХҮСЭЛТ БА ҮНЭЛГЭЭ
-        function setRating(rating) {
-            currentRating = rating;
-            const stars = document.querySelectorAll('.star');
-            stars.forEach((star, idx) => {
-                star.classList.toggle('selected', idx < rating);
-            });
-        }
-        setRating(5);
-
-        function submitFeedback() {
-            const text = document.getElementById('feedbackText').value.trim();
-            if (!text) return alert("Санал хүсэлтээ бичнэ үү.");
-
-            const feedbacks = JSON.parse(localStorage.getItem('eyesh_feedbacks') || '[]');
-            feedbacks.unshift({
-                user: currentUser ? `${currentUser.name} (${currentUser.class})` : 'Зочин',
-                rating: currentRating,
-                text,
-                date: new Date().toLocaleDateString('mn-MN')
-            });
-            localStorage.setItem('eyesh_feedbacks', JSON.stringify(feedbacks));
-            document.getElementById('feedbackText').value = '';
-            renderFeedbacks();
-        }
-
-        function renderFeedbacks() {
-            const feedbacks = JSON.parse(localStorage.getItem('eyesh_feedbacks') || '[]');
-            const list = document.getElementById('feedbackList');
-            if (feedbacks.length === 0) {
-                list.innerHTML = `<p style="color: var(--text-muted);">Одоогоор санал хүсэлт алга байна. Та эхний үнэлгээг өгөөрэй!</p>`;
-                return;
-            }
-            list.innerHTML = feedbacks.map(f => `
-                <div class="feedback-item">
-                    <strong>${f.user}</strong> — <span style="color: #f59e0b;">${'★'.repeat(f.rating)}</span> <small style="color: var(--text-muted);">(${f.date})</small>
-                    <p style="margin-top: 4px;">${f.text}</p>
-                </div>
-            `).join('');
-        }
-    </script>
-</body>
-</html>
+mkdir -p major-cutoff-app/supabase && cd major-cutoff-app && cat << 'EOF' > supabase/schema.sql
+CREATE TABLE IF NOT EXISTS public.majors (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  track TEXT NOT NULL CHECK (track IN ('STEM', 'BIZ', 'HUM', 'CRE')),
+  description TEXT NOT NULL,
+  required_subjects TEXT[] NOT NULL DEFAULT '{}',
+  avg_salary_range TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.programs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  major_id UUID NOT NULL REFERENCES public.majors(id) ON DELETE CASCADE,
+  university_name TEXT NOT NULL,
+  program_name TEXT NOT NULL,
+  country TEXT NOT NULL DEFAULT 'Монгол',
+  subjects TEXT[] NOT NULL DEFAULT '{}',
+  reference_cutoff_score INTEGER NOT NULL CHECK (reference_cutoff_score BETWEEN 0 AND 800),
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS public.saved_programs (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
+  program_id UUID NOT NULL REFERENCES public.programs(id) ON DELETE CASCADE,
+  target_score INTEGER CHECK (target_score BETWEEN 0 AND 800),
+  personal_note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, program_id)
+);
+
+CREATE INDEX IF NOT EXISTS idx_majors_track ON public.majors(track);
+CREATE INDEX IF NOT EXISTS idx_programs_major_id ON public.programs(major_id);
+CREATE INDEX IF NOT EXISTS idx_saved_programs_user_id ON public.saved_programs(user_id);
+
+ALTER TABLE public.majors ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.programs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.saved_programs ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read access to majors" ON public.majors;
+CREATE POLICY "Allow public read access to majors"
+  ON public.majors FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Allow public read access to programs" ON public.programs;
+CREATE POLICY "Allow public read access to programs"
+  ON public.programs FOR SELECT USING (true);
+
+DROP POLICY IF EXISTS "Users can view their own saved programs" ON public.saved_programs;
+CREATE POLICY "Users can view their own saved programs"
+  ON public.saved_programs FOR SELECT USING (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can insert their own saved programs" ON public.saved_programs;
+CREATE POLICY "Users can insert their own saved programs"
+  ON public.saved_programs FOR INSERT WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can update their own saved programs" ON public.saved_programs;
+CREATE POLICY "Users can update their own saved programs"
+  ON public.saved_programs FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+
+DROP POLICY IF EXISTS "Users can delete their own saved programs" ON public.saved_programs;
+CREATE POLICY "Users can delete their own saved programs"
+  ON public.saved_programs FOR DELETE USING (auth.uid() = user_id);
+EOF
+
+cat << 'EOF' > .env.example
+NEXT_PUBLIC_SUPABASE_URL=https://njldwariolbuiycwydwx.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
+EOF
+
+cat << 'EOF' > .gitignore
+node_modules/
+.next/
+out/
+dist/
+.env
+.env.local
+.env*.local
+*.DS_Store
+EOF
+
+cat << 'EOF' > README.md
+# Мэргэжил Сонголт ба ЭЕШ Босго Онооны Тооцоолуур
+
+12-р ангийн сурагчдад зориулсан сонирхол/зан төлөвийн тест (`STEM`, `BIZ`, `HUM`, `CRE`), мэргэжлийн лавлах болон их, дээд сургуулийн жишиг босго онооны тооцоолуур.
+
+## Ажиллуулах заавар
+1. `npm install`
+2. `.env.example`-ийг хуулж `.env.local` үүсгээд `NEXT_PUBLIC_SUPABASE_ANON_KEY`-ийг оруулна.
+3. `supabase/schema.sql`-ийг [Supabase SQL Editor](https://supabase.com/dashboard/project/njldwariolbuiycwydwx/sql/907dc1ef-d20a-4635-adb0-80976e208054#main) дээр ажиллуулна.
+4. `npm run dev`
+EOF
+
+git init && git add . && git commit -m "feat: add major quiz, cutoff calculator, and supabase schema" && git branch -M main && git remote add origin https://github.com/ХЭРЭГЛЭГЧИЙН_НЭР/РЕПОЗИТОРИЙН_НЭР.git && git push -u origin main
