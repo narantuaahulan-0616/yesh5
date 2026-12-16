@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мэргэжил Сонголт ба Босго Онооны Тооцоолуур</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-alt: #eef2f7;
+      --text: #162032;
+      --muted: #556278;
+      --primary: #2557d6;
+      --primary-hover: #1b43ab;
+      --primary-soft: #e8efff;
+      --accent: #0d8a6a;
+      --accent-soft: #e3f6f0;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --border: #d5dfec;
+      --radius: 14px;
+      --font-size: 16px;
+      --line-height: 1.55;
+      --letter-spacing: 0px;
+      --word-spacing: 0px;
+    }
+
+    body.high-contrast {
+      --bg: #0b0f17;
+      --surface: #141b29;
+      --surface-alt: #1f293d;
+      --text: #ffffff;
+      --muted: #cbd5e1;
+      --primary: #ffd400;
+      --primary-hover: #ffe047;
+      --primary-soft: #292400;
+      --accent: #38bdf8;
+      --accent-soft: #082f49;
+      --warn: #fbbf24;
+      --warn-soft: #422006;
+      --danger: #f87171;
+      --danger-soft: #450a0a;
+      --border: #475569;
+    }
+
+    body.easy-spacing {
+      --line-height: 1.85;
+      --letter-spacing: 0.4px;
+      --word-spacing: 2px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: var(--font-size);
+      line-height: var(--line-height);
+      letter-spacing: var(--letter-spacing);
+      word-spacing: var(--word-spacing);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, a:focus-visible {
+      outline: 3px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      z-index: 1000;
+      border-radius: 0 0 8px 0;
+      text-decoration: none;
+      font-weight: 700;
+    }
+
+    .skip-link:focus {
+      left: 0;
+    }
+
+    .a11y-bar {
+      background: #111827;
+      color: #f9fafb;
+      padding: 10px 16px;
+      border-bottom: 1px solid #374151;
+    }
+
+    .a11y-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .a11y-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .a11y-btn {
+      background: #1f2937;
+      color: #fff;
+      border: 1px solid #4b5563;
+      border-radius: 8px;
+      padding: 6px 11px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9em;
+    }
+
+    .a11y-btn:hover {
+      background: #374151;
+    }
+
+    .a11y-btn[aria-pressed="true"] {
+      background: #2563eb;
+      border-color: #93c5fd;
+      color: #fff;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, var(--primary) 0%, #163a9c 100%);
+      color: #ffffff;
+      padding: 28px 16px;
+    }
+
+    body.high-contrast header.hero {
+      background: #141b29;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.75em;
+    }
+
+    header.hero p {
+      margin: 0 0 18px;
+      opacity: 0.94;
+      max-width: 780px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      background: rgba(255, 255, 255, 0.26);
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: #162032;
+      border-color: #ffffff;
+    }
+
+    body.high-contrast .tab-btn.active {
+      background: var(--primary);
+      color: #0b0f17;
+      border-color: var(--primary);
+    }
+
+    main {
+      padding: 24px 0 48px;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card h2, .card h3 {
+      margin-top: 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .question-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .question-title {
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 8px;
+    }
+
+    .opt-btn {
+      text-align: left;
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .opt-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.high-contrast .btn-primary {
+      color: #0b0f17;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--primary);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .subjects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .subject-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .subject-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .subject-top label {
+      font-weight: 700;
+    }
+
+    .score-num {
+      width: 68px;
+      padding: 4px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .filters-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    .prog-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.85em;
+      font-weight: 700;
+    }
+
+    .badge-high {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .badge-mid {
+      background: var(--warn-soft);
+      color: var(--warn);
+    }
+
+    .badge-low {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .badge-tag {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .meta-list {
+      margin: 0;
+      padding-left: 18px;
+    }
+
+    .meta-list li {
+      margin-bottom: 4px;
+    }
+
+    .quote-box {
+      background: var(--surface-alt);
+      border-left: 4px solid var(--primary);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-style: italic;
+    }
+
+    .yt-link {
+      display: inline-block;
+      margin-top: 6px;
+      color: var(--primary);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .yt-link:hover {
+      text-decoration: underline;
+    }
+
+    .feedback-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .feedback-item:last-child {
+      border-bottom: none;
+    }
+
+    .status-msg {
+      margin-top: 10px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Үндсэн агуулга руу шилжих</a>
+
+  <div class="a11y-bar" role="region" aria-label="ХБИ хүртээмжийн самбар">
+    <div class="a11y-inner">
+      <div class="a11y-group">
+        <strong>ХБИ Хүртээмж:</strong>
+        <button type="button" class="a11y-btn" id="font-dec" aria-label="Үсгийн хэмжээ багасгах">А-</button>
+        <button type="button" class="a11y-btn" id="font-reset" aria-label="Үсгийн хэмжээ хэвийн">А</button>
+        <button type="button" class="a11y-btn" id="font-inc" aria-label="Үсгийн хэмжээ томруулах">А+</button>
+        <button type="button" class="a11y-btn" id="font-xl" aria-label="Үсгийн хэмжээ маш том">А++</button>
+      </div>
+      <div class="a11y-group">
+        <button type="button" class="a11y-btn" id="toggle-contrast" aria-pressed="false">Өндөр тодосгогч</button>
+        <button type="button" class="a11y-btn" id="toggle-spacing" aria-pressed="false">Уншихад хялбар зай</button>
+        <button type="button" class="a11y-btn" id="read-aloud" aria-pressed="false">Хуудас унших</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="hero">
+    <div class="container">
+      <h1>Мэргэжил Сонголт ба Босго Онооны Тооцоолуур</h1>
+      <p>Сонирхол, зан төлөвийн тест бөглөж мэргэжлээ тодорхойлох, ЭЕШ-ийн 10 хичээлийн оноогоор Монгол болон гадаадын их дээд сургуулийн хөтөлбөрт тэнцэх боломжийг шалгах, цалин, төгсөгчдийн туршлага болон YouTube зөвлөгөө үзэх цогц хөтөч.</p>
+      <nav class="nav-tabs" role="tablist" aria-label="Үндсэн цэс">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="quiz">1. Мэргэжлийн тест</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="calc">2. Босго оноо тооцоолуур</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="careers">3. Мэргэжил, Цалин & Туршлага</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="guide">4. Заавар & Санал хүсэлт</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- TAB 1: QUIZ -->
+    <section id="tab-quiz" class="panel active" role="tabpanel" aria-labelledby="tab-quiz">
+      <div class="card">
+        <h2>Сонирхол, зан төлөвийн сорил (7 асуулт)</h2>
+        <p class="muted">Өөрт хамгийн ойр хариултыг сонгоод "Тохирох мэргэжлийг харах" товчийг дарна уу.</p>
+        <div id="quiz-questions"></div>
+        <div class="actions-row">
+          <button type="button" class="btn-primary" id="btn-show-quiz-result">Тохирох мэргэжлийг харах</button>
+          <button type="button" class="btn-secondary" id="btn-reset-quiz">Дахин эхлэх</button>
+          <span id="quiz-progress" class="muted">Хариулсан: 0 / 7</span>
+        </div>
+      </div>
+      <div id="quiz-result-box" class="card" style="display:none;"></div>
+    </section>
+
+    <!-- TAB 2: CALCULATOR -->
+    <section id="tab-calc" class="panel" role="tabpanel" aria-labelledby="tab-calc">
+      <div class="card">
+        <h2>ЭЕШ-ийн 10 хичээлийн оноо оруулах</h2>
+        <p class="muted">Төсөөлж буй эсвэл авсан оноогоо (400–800) оруулна уу. Систем хөтөлбөр бүрийн шаардлагатай суурь болон нэмэлт хичээлийн оноотой харьцуулж дундаж оноог тооцно.</p>
+        <div id="subjects-container" class="subjects-grid"></div>
+
+        <div class="filters-row">
+          <div>
+            <label for="search-input"><strong>Сургууль эсвэл мэргэжлээр хайх</strong></label>
+            <input type="text" id="search-input" class="field-input" placeholder="Жишээ: МУИС, Програм, KAIST, Анагаах..." />
+          </div>
+          <div>
+            <label for="filter-region"><strong>Бүс нутаг / Төрөл</strong></label>
+            <select id="filter-region" class="field-select">
+              <option value="all">Бүгд (Монгол & Гадаад)</option>
+              <option value="mn">Монголын их дээд сургууль</option>
+              <option value="intl">Гадаадын сургууль & Тэтгэлэг</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-subject"><strong>Хичээлээр шүүх (10 хичээл)</strong></label>
+            <select id="filter-subject" class="field-select">
+              <option value="all">Бүх хичээл</option>
+            </select>
+          </div>
+          <div>
+            <label for="filter-chance"><strong>Тэнцэх төлөв</strong></label>
+            <select id="filter-chance" class="field-select">
+              <option value="all">Бүх төлөв</option>
+              <option value="high">Тэнцэх магадлал өндөр</option>
+              <option value="mid">Босго оноонд ойрхон</option>
+              <option value="low">Оноо дутуу / Нэмэлт бэлтгэл хэрэгтэй</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Тохирох хөтөлбөрүүдийн үр дүн (<span id="results-count">0</span>)</h3>
+        <div id="calc-results" class="results-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CAREERS, SALARY, STORIES, YOUTUBE -->
+    <section id="tab-careers" class="panel" role="tabpanel" aria-labelledby="tab-careers">
+      <div class="card">
+        <h2>Мэргэжлийн эрэлт, цалин, төгсөгчдийн туршлага ба YouTube хөтөч</h2>
+        <p class="muted">Мэргэжил тус бүрийн ажлын байрны эрэлт, дундаж цалин, төгсөгчийн бодит зөвлөгөө болон холбогдох YouTube хайлт/хичээлийн холбоосууд.</p>
+        <div id="careers-list" class="results-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: GUIDE & FEEDBACK -->
+    <section id="tab-guide" class="panel" role="tabpanel" aria-labelledby="tab-guide">
+      <div class="card">
+        <h2>Ашиглах бүрэн заавар</h2>
+        <ol class="meta-list">
+          <li><strong>1-р алхам (Тест):</strong> "Мэргэжлийн тест" хэсэгт 7 асуултад хариулж, өөрийн давамгайлах сонирхлын чиглэл болон санал болгох мэргэжлийг харна.</li>
+          <li><strong>2-р алхам (Оноо тооцох):</strong> "Босго оноо тооцоолуур" хэсэгт ЭЕШ-ийн 10 хичээлийн оноог оруулж, сургууль, бүс нутаг, хичээлээр шүүн тэнцэх боломжоо шалгана.</li>
+          <li><strong>3-р алхам (Судалгаа):</strong> "Мэргэжил, Цалин & Туршлага" хэсгээс зах зээлийн эрэлт, цалингийн төсөөлөл, төгсөгчдийн туршлага болон YouTube бичлэгүүдийг үзнэ.</li>
+          <li><strong>4-р алхам (ХБИ хүртээмж):</strong> Дээд самбараас үсгийн хэмжээг 4 түвшинд өөрчилж, өндөр тодосгогч, уншихад хялбар зай эсвэл хуудас унших функц ашиглана.</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>Санал хүсэлт илгээх</h2>
+        <p class="muted">Сургууль, мэргэжил нэмэх эсвэл сайжруулах саналаа үлдээнэ үү (хадгалсан санал энэ хөтөч дээр хадгалагдана).</p>
+        <form id="feedback-form">
+          <div class="filters-row" style="margin-top:0; margin-bottom:12px;">
+            <div>
+              <label for="fb-name"><strong>Нэр / Анги</strong></label>
+              <input type="text" id="fb-name" class="field-input" placeholder="Жишээ: Хулан, 12-р анги" required />
+            </div>
+            <div>
+              <label for="fb-topic"><strong>Чиглэл</strong></label>
+              <select id="fb-topic" class="field-select">
+                <option value="Сургууль & Босго оноо нэмэх">Сургууль & Босго оноо нэмэх</option>
+                <option value="Мэргэжлийн тест & Зөвлөгөө">Мэргэжлийн тест & Зөвлөгөө</option>
+                <option value="ХБИ хүртээмж & Дизайн">ХБИ хүртээмж & Дизайн</option>
+                <option value="Бусад санал">Бусад санал</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="fb-text"><strong>Таны санал хүсэлт</strong></label>
+            <textarea id="fb-text" rows="3" class="field-textarea" placeholder="Саналаа энд бичнэ үү..." required></textarea>
+          </div>
+          <div class="actions-row">
+            <button type="submit" class="btn-primary">Санал илгээх</button>
+          </div>
+          <div id="fb-status" class="status-msg" role="status" aria-live="polite"></div>
+        </form>
+        <div id="fb-list" style="margin-top:16px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SUBJECTS = [
+      "Математик",
+      "Физик",
+      "Англи хэл",
+      "Монгол хэл",
+      "Нийгэм судлал",
+      "Хими",
+      "Биологи",
+      "Түүх",
+      "Газар зүй",
+      "Орос хэл"
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: "1. Ямар төрлийн асуудал шийдэхэд та илүү дуртай вэ?",
+        options: [
+          { label: "Код бичих, тооцоолох, техник төхөөрөмж угсрах", trait: "tech" },
+          { label: "Хүнд туслах, эрүүл мэнд, боловсрол, сэтгэл зүйн чиглэл", trait: "care" },
+          { label: "Бизнес, санхүү, удирдлага, хууль, олон улсын харилцаа", trait: "biz" },
+          { label: "Зурах, бичих, дизайн гаргах, түүх соёл судлах", trait: "creative" }
+        ]
+      },
+      {
+        q: "2. Сургуулийн ямар хичээлүүд танд илүү амархан эсвэл сонирхолтой санагддаг вэ?",
+        options: [
+          { label: "Математик, Физик, Мэдээлэл зүй", trait: "tech" },
+          { label: "Биологи, Хими, Монгол хэл, Нийгэм", trait: "care" },
+          { label: "Математик, Нийгэм судлал, Англи хэл, Түүх", trait: "biz" },
+          { label: "Монгол хэл, Уран зохиол, Түүх, Газар зүй, Орос хэл", trait: "creative" }
+        ]
+      },
+      {
+        q: "3. Ажлын орчны хувьд аль нь танд илүү тохиромжтой вэ?",
+        options: [
+          { label: "Лаборатори, инженерчлэл, дата болон технологийн баг", trait: "tech" },
+          { label: "Эмнэлэг, сургууль, олон нийтийн төв", trait: "care" },
+          { label: "Оффис, байгууллага хоорондын уулзалт, төслийн удирдлага", trait: "biz" },
+          { label: "Студи, чөлөөт цагийн уян хатан орчин, хээрийн судалгаа", trait: "creative" }
+        ]
+      },
+      {
+        q: "4. Багийн ажилд та ямар үүрэг гүйцэтгэх хандлагатай вэ?",
+        options: [
+          { label: "Техникийн шийдэл, тоо баримт, систем боловсруулагч", trait: "tech" },
+          { label: "Бусдыг дэмжигч, сонсогч, хамтын уур амьсгал бүрдүүлэгч", trait: "care" },
+          { label: "Зохион байгуулагч, төлөвлөгч, шийдвэр гаргагч", trait: "biz" },
+          { label: "Шинэ санаа гаргагч, дүрслэгч, өгүүлэгч", trait: "creative" }
+        ]
+      },
+      {
+        q: "5. Чөлөөт цагаараа юу хийх нь танд эрч хүч өгдөг вэ?",
+        options: [
+          { label: "Шинэ апп/технологи турших, оньсого таах", trait: "tech" },
+          { label: "Найз нөхөдтэйгөө ярилцах, сайн дурын ажилд оролцох", trait: "care" },
+          { label: "Төлөвлөгөө гаргах, санхүү/бизнесийн нийтлэл унших", trait: "biz" },
+          { label: "Кино үзэх, ном унших, зураг авах, аялах", trait: "creative" }
+        ]
+      },
+      {
+        q: "6. Мэргэжил сонгоход таны хувьд хамгийн чухал зүйл юу вэ?",
+        options: [
+          { label: "Технологийн хурдацтай хөгжил, инновацийн оролцоо", trait: "tech" },
+          { label: "Нийгэмд бодит тус хүргэх, тогтвортой үнэ цэн", trait: "care" },
+          { label: "Өсөх боломж, манлайлал, санхүүгийн уян хатан байдал", trait: "biz" },
+          { label: "Бүтээлч эрх чөлөө, өөрийгөө илэрхийлэх боломж", trait: "creative" }
+        ]
+      },
+      {
+        q: "7. Ирээдүйд өөрийгөө ямар төсөл дээр ажиллаж байгаагаар харж байна вэ?",
+        options: [
+          { label: "Хиймэл оюун, робот, дата эсвэл барилга/эрчим хүчний систем", trait: "tech" },
+          { label: "Эрүүл мэндийн хөтөлбөр, боловсролын шинэчлэл, зөвлөгөө", trait: "care" },
+          { label: "Стартап, хөрөнгө оруулалт, бодлого эсвэл олон улсын худалдаа", trait: "biz" },
+          { label: "Медиа бүтээл, брэнд дизайн, утга зохиол эсвэл аялал/соёл", trait: "creative" }
+        ]
+      }
+    ];
+
+    const TRAIT_INFO = {
+      tech: {
+        name: "Инженерчлэл, Мэдээллийн технологи & Байгалийн ухаан",
+        desc: "Логик сэтгэлгээ, тоон шинжилгээ, техникийн бүтээн байгуулалтад суурилсан чиглэл.",
+        careers: ["Програм хангамж / AI инженер", "Дата шинжээч", "Барилга / Цахилгааны инженер"]
+      },
+      care: {
+        name: "Эрүүл мэнд, Боловсрол & Нийгмийн үйлчилгээ",
+        desc: "Хүний хөгжил, эрүүл мэнд, харилцаа ба нийгмийн сайн сайханд чиглэсэн мэргэжлүүд.",
+        careers: ["Хүний их эмч / Шүд, Эм зүй", "Багш (Монгол хэл, Гадаад хэл, Байгаль)", "Сэтгэл зүйч / Нийгмийн ажилтан"]
+      },
+      biz: {
+        name: "Бизнес, Санхүү, Эрх зүй & Олон улсын харилцаа",
+        desc: "Удирдлага, зах зээлийн шинжилгээ, хууль эрх зүй болон стратегийн шийдвэр гаргалт.",
+        careers: ["Санхүү / Нягтлан бодох бүртгэл", "Эдийн засаг / Бизнесийн удирдлага", "Эрх зүйч / Олон улсын харилцаа"]
+      },
+      creative: {
+        name: "Урлаг, Дизайн, Хэл шинжлэл, Түүх & Газар зүй",
+        desc: "Бүтээлч сэтгэлгээ, хэл яриа, соёлын өв, түүх болон орон зайн шинжилгээ.",
+        careers: ["График / UI-UX дизайнер", "Хэл бичиг / Орчуулагч / Сэтгүүлч", "Түүх, Соёл, Аялал жуулчлал"]
+      }
+    };
+
+    const PROGRAMS = [
+      // МОНГОЛЫН СУРГУУЛИУД
+      { uni: "МУИС", program: "Мэдээллийн технологи / Компьютерийн ухаан", region: "mn", subjects: ["Математик", "Англи хэл"], cutoff: 640, trait: "tech" },
+      { uni: "МУИС", program: "Санхүү / Эдийн засаг", region: "mn", subjects: ["Математик", "Нийгэм судлал"], cutoff: 625, trait: "biz" },
+      { uni: "МУИС", program: "Эрх зүй", region: "mn", subjects: ["Нийгэм судлал", "Түүх"], cutoff: 635, trait: "biz" },
+      { uni: "МУИС", program: "Монгол хэл, уран зохиол судлал", region: "mn", subjects: ["Монгол хэл", "Түүх"], cutoff: 580, trait: "creative" },
+      { uni: "МУИС", program: "Олон улсын харилцаа", region: "mn", subjects: ["Англи хэл", "Нийгэм судлал"], cutoff: 630, trait: "biz" },
+      { uni: "МУИС", program: "Орос хэл, уран зохиол / Орос судлал", region: "mn", subjects: ["Орос хэл", "Түүх"], cutoff: 575, trait: "creative" },
+      { uni: "МУИС", program: "Газар зүй / Байгаль орчин", region: "mn", subjects: ["Газар зүй", "Математик"], cutoff: 570, trait: "creative" },
+
+      { uni: "ШУТИС", program: "Програм хангамж / Мэдээллийн систем", region: "mn", subjects: ["Математик", "Физик"], cutoff: 615, trait: "tech" },
+      { uni: "ШУТИС", program: "Цахилгаан ба Сэргээгдэх эрчим хүчний инженер", region: "mn", subjects: ["Математик", "Физик"], cutoff: 590, trait: "tech" },
+      { uni: "ШУТИС", program: "Барилгын инженерчлэл / Архитектур", region: "mn", subjects: ["Математик", "Физик"], cutoff: 585, trait: "tech" },
+      { uni: "ШУТИС", program: "Химийн инженерчлэл ба технологи", region: "mn", subjects: ["Хими", "Математик"], cutoff: 575, trait: "tech" },
+
+      { uni: "АШУҮИС", program: "Хүний их эмч", region: "mn", subjects: ["Биологи", "Хими"], cutoff: 660, trait: "care" },
+      { uni: "АШУҮИС", program: "Нүүр ам судлал (Шүдний эмч)", region: "mn", subjects: ["Биологи", "Хими"], cutoff: 645, trait: "care" },
+      { uni: "АШУҮИС", program: "Эм зүй / Нийгмийн эрүүл мэнд", region: "mn", subjects: ["Хими", "Биологи"], cutoff: 595, trait: "care" },
+
+      { uni: "СЭЗИС", program: "Нягтлан бодох бүртгэл / Санхүүгийн менежмент", region: "mn", subjects: ["Математик", "Англи хэл"], cutoff: 610, trait: "biz" },
+      { uni: "СЭЗИС", program: "Бизнесийн удирдлага / Маркетинг", region: "mn", subjects: ["Математик", "Нийгэм судлал"], cutoff: 595, trait: "biz" },
+
+      { uni: "МУБИС", program: "Бага ангийн багш / Боловсрол судлал", region: "mn", subjects: ["Математик", "Монгол хэл"], cutoff: 560, trait: "care" },
+      { uni: "МУБИС", program: "Англи хэлний багш / Гадаад хэл", region: "mn", subjects: ["Англи хэл", "Монгол хэл"], cutoff: 585, trait: "care" },
+      { uni: "МУБИС", program: "Түүх, нийгмийн ухааны багш", region: "mn", subjects: ["Түүх", "Нийгэм судлал"], cutoff: 555, trait: "care" },
+      { uni: "МУБИС", program: "Биологи, химийн багш", region: "mn", subjects: ["Биологи", "Хими"], cutoff: 560, trait: "care" },
+
+      { uni: "ХААИС", program: "Мал эмнэлэг / Хүнсний инженерчлэл", region: "mn", subjects: ["Биологи", "Хими"], cutoff: 550, trait: "care" },
+      { uni: "ХААИС", program: "Газар зохион байгуулалт / Экологи", region: "mn", subjects: ["Газар зүй", "Математик"], cutoff: 545, trait: "tech" },
+
+      { uni: "СУИС", program: "Дизайн / Дүрслэх урлаг / Урлаг судлал", region: "mn", subjects: ["Монгол хэл", "Түүх"], cutoff: 550, trait: "creative" },
+      { uni: "ДХИС", program: "Эрх зүй, аюулгүй байдал", region: "mn", subjects: ["Нийгэм судлал", "Түүх"], cutoff: 580, trait: "biz" },
+      { uni: "Этүгэн ИС", program: "Сувилахуй / Лабораторийн техникч", region: "mn", subjects: ["Биологи", "Хими"], cutoff: 540, trait: "care" },
+      { uni: "МҮИС", program: "Аялал жуулчлал, зочлох үйлчилгээ", region: "mn", subjects: ["Англи хэл", "Газар зүй"], cutoff: 540, trait: "creative" },
+      { uni: "Отгонтэнгэр ИС", program: "Эрх зүй / Сэтгүүл зүй", region: "mn", subjects: ["Нийгэм судлал", "Монгол хэл"], cutoff: 545, trait: "creative" },
+
+      // ГАДААДЫН СУРГУУЛЬ & ТЭТГЭЛЭГ
+      { uni: "KAIST (БНСУ)", program: "Computer Science / Electrical Engineering", region: "intl", subjects: ["Математик", "Физик"], cutoff: 720, trait: "tech" },
+      { uni: "SNU / GKS (БНСУ)", program: "Economics / Business / International Studies", region: "intl", subjects: ["Математик", "Англи хэл"], cutoff: 700, trait: "biz" },
+      { uni: "Stipendium Hungaricum (Унгар)", program: "Engineering / Computer Science / Medicine", region: "intl", subjects: ["Математик", "Англи хэл"], cutoff: 650, trait: "tech" },
+      { uni: "MEXT (Япон)", program: "Natural Sciences & Engineering / Humanities", region: "intl", subjects: ["Математик", "Физик"], cutoff: 690, trait: "tech" },
+      { uni: "Tsinghua / CSC (БНХАУ)", program: "Engineering / Economics / Global Affairs", region: "intl", subjects: ["Математик", "Англи хэл"], cutoff: 710, trait: "biz" },
+      { uni: "Monash University (Австрали)", program: "Information Technology / Biomedical Science", region: "intl", subjects: ["Англи хэл", "Математик"], cutoff: 670, trait: "tech" },
+      { uni: "МГУ / ОХУ-ын тэтгэлэг", program: "Applied Math / International Relations / Philology", region: "intl", subjects: ["Математик", "Орос хэл"], cutoff: 640, trait: "creative" }
+    ];
+
+    const CAREERS = [
+      {
+        title: "Програм хангамж & Дата шинжилгээ",
+        demand: "Маш өндөр эрэлттэй",
+        salary: "Гараа: 2.2–3.5 сая ₮ | Туршлагатай: 5.5–10+ сая ₮",
+        story: "“ЭЕШ-ийн математик, англи хэлний сууриа сайн тавьсан нь их сургуульд англи дээрх баримт бичиг унших, алсын зайн төсөлд ороход хамгийн их тусалсан.” — Б. Тэмүүлэн, Төгсөгч",
+        ytQuery: "програм хангамжийн инженер мэргэжил зөвлөгөө"
+      },
+      {
+        title: "Хүний их эмч & Эрүүл мэндийн шинжлэх ухаан",
+        demand: "Тогтвортой өндөр эрэлттэй",
+        salary: "Гараа: 1.8–2.6 сая ₮ | Мэргэшсэн/хувийн эмнэлэг: 4.0–7.5+ сая ₮",
+        story: "“Биологи, химийн ойлголт бат байх нь анагаахын эхний жилүүдэд цаг хэмнэдэг. Тэвчээр, тасралтгүй суралцах дадал хамгийн чухал.” — Д. Номин-Эрдэнэ, Их эмч",
+        ytQuery: "ашууис хүний их эмч мэргэжил туршлага"
+      },
+      {
+        title: "Санхүү, Нягтлан бодох бүртгэл & Бизнес",
+        demand: "Өндөр эрэлттэй",
+        salary: "Гараа: 1.8–2.8 сая ₮ | Ахлах/Санхүүгийн шинжээч: 4.2–8.0 сая ₮",
+        story: "“Тооны мэдрэмжээс гадна Excel, санхүүгийн тайлан унших болон харилцааны ур чадвар ажлын гараанд шууд ялгаа гаргадаг.” — Э. Мөнх-Оргил, Санхүүгийн шинжээч",
+        ytQuery: "санхүү нягтлан бодох бүртгэл мэргэжил онцлог"
+      },
+      {
+        title: "Багш & Боловсрол судлал",
+        demand: "Сургууль, боловсролын салбарт эрэлттэй",
+        salary: "Гараа: 1.6–2.3 сая ₮ | Зэрэг нэмэгдэлтэй/хувийн сургууль: 2.8–5.0 сая ₮",
+        story: "“Хүүхдүүдэд ойлгомжтой тайлбарлах, урам өгөх мөчүүд хамгийн үнэ цэнтэй. Дадлагын хичээлүүдээс эхлэн өөрийн заах арга барилаа олсон.” — Г. Сарантуяа, Багш",
+        ytQuery: "багш мэргэжил зөвлөгөө туршлага"
+      },
+      {
+        title: "Эрх зүй & Олон улсын харилцаа",
+        demand: "Дунд болон өндөр өрсөлдөөнтэй",
+        salary: "Гараа: 1.8–2.7 сая ₮ | Хуульч/Зөвлөх: 4.0–8.5+ сая ₮",
+        story: "“Хуулийн заалт, баримт шинжлэх ур чадвараас гадна гадаад хэлний мэдлэг олон улсын төсөл, хуулийн фирмд орох том давуу тал болдог.” — О. Амарсанаа, Хуульч",
+        ytQuery: "эрх зүй олон улсын харилцаа мэргэжил"
+      },
+      {
+        title: "Дизайн, Хэл шинжлэл & Соёл урлаг",
+        demand: "Дижитал медиа, бүтээлч салбарт өсөж буй",
+        salary: "Гараа: 1.7–2.6 сая ₮ | Senior/Freelance: 3.8–7.0+ сая ₮",
+        story: "“Портфолио буюу өөрийн хийсэн бодит бүтээлүүд ажилд ороход шийдвэрлэх үүрэгтэй. Оюутан байхаасаа жижиг төслүүд дээр ажиллаарай.” — У. Энхжин, Дизайнер",
+        ytQuery: "дизайн урлаг мэргэжил зөвлөгөө"
+      }
+    ];
+
+    const state = {
+      answers: {},
+      scores: Object.fromEntries(SUBJECTS.map((s) => [s, 620])),
+      fontStep: 0,
+      reading: false
+    };
+
+    const FONT_STEPS = ["15px", "16px", "18px", "21px"];
+
+    function initTabs() {
+      const buttons = document.querySelectorAll(".tab-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.tab;
+          buttons.forEach((b) => {
+            const active = b.dataset.tab === target;
+            b.classList.toggle("active", active);
+            b.setAttribute("aria-selected", String(active));
+          });
+          document.querySelectorAll(".panel").forEach((p) => {
+            p.classList.toggle("active", p.id === `tab-${target}`);
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    function openTab(tabId) {
+      const btn = document.querySelector(`.tab-btn[data-tab="${tabId}"]`);
+      if (btn) btn.click();
+    }
+
+    function initAccessibility() {
+      const applyFont = () => {
+        document.documentElement.style.fontSize = FONT_STEPS[state.fontStep];
+      };
+
+      document.getElementById("font-dec").addEventListener("click", () => {
+        state.fontStep = Math.max(0, state.fontStep - 1);
+        applyFont();
+      });
+      document.getElementById("font-reset").addEventListener("click", () => {
+        state.fontStep = 1;
+        applyFont();
+      });
+      document.getElementById("font-inc").addEventListener("click", () => {
+        state.fontStep = Math.min(3, state.fontStep + 1);
+        applyFont();
+      });
+      document.getElementById("font-xl").addEventListener("click", () => {
+        state.fontStep = 3;
+        applyFont();
+      });
+
+      const contrastBtn = document.getElementById("toggle-contrast");
+      contrastBtn.addEventListener("click", () => {
+        document.body.classList.toggle("high-contrast");
+        contrastBtn.setAttribute("aria-pressed", String(document.body.classList.contains("high-contrast")));
+      });
+
+      const spacingBtn = document.getElementById("toggle-spacing");
+      spacingBtn.addEventListener("click", () => {
+        document.body.classList.toggle("easy-spacing");
+        spacingBtn.setAttribute("aria-pressed", String(document.body.classList.contains("easy-spacing")));
+      });
+
+      const readBtn = document.getElementById("read-aloud");
+      readBtn.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) {
+          alert("Таны хөтөч дуугаар унших функцийг дэмжихгүй байна.");
+          return;
+        }
+        if (state.reading) {
+          window.speechSynthesis.cancel();
+          state.reading = false;
+          readBtn.setAttribute("aria-pressed", "false");
+          readBtn.textContent = "Хуудас унших";
+          return;
+        }
+        const activePanel = document.querySelector(".panel.active");
+        const text = activePanel ? activePanel.innerText.slice(0, 1200) : "";
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = "mn-MN";
+        utter.onend = () => {
+          state.reading = false;
+          readBtn.setAttribute("aria-pressed", "false");
+          readBtn.textContent = "Хуудас унших";
+        };
+        state.reading = true;
+        readBtn.setAttribute("aria-pressed", "true");
+        readBtn.textContent = "Уншихыг зогсоох";
+        window.speechSynthesis.speak(utter);
+      });
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quiz-questions");
+      container.innerHTML = "";
+      QUIZ_QUESTIONS.forEach((item, qIdx) => {
+        const box = document.createElement("div");
+        box.className = "question-box";
+
+        const title = document.createElement("div");
+        title.className = "question-title";
+        title.textContent = item.q;
+        box.appendChild(title);
+
+        const grid = document.createElement("div");
+        grid.className = "options-grid";
+
+        item.options.forEach((opt, oIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn" + (state.answers[qIdx] === oIdx ? " selected" : "");
+          btn.textContent = opt.label;
+          btn.addEventListener("click", () => {
+            state.answers[qIdx] = oIdx;
+            renderQuiz();
+          });
+          grid.appendChild(btn);
+        });
+
+        box.appendChild(grid);
+        container.appendChild(box);
+      });
+
+      const answeredCount = Object.keys(state.answers).length;
+      document.getElementById("quiz-progress").textContent = `Хариулсан: ${answeredCount} / ${QUIZ_QUESTIONS.length}`;
+    }
+
+    function showQuizResult() {
+      const answeredCount = Object.keys(state.answers).length;
+      if (answeredCount < QUIZ_QUESTIONS.length) {
+        alert(`Бүх 7 асуултад хариулна уу (${answeredCount}/7 хариулсан байна).`);
+        return;
+      }
+
+      const totals = { tech: 0, care: 0, biz: 0, creative: 0 };
+      Object.entries(state.answers).forEach(([qIdx, oIdx]) => {
+        const trait = QUIZ_QUESTIONS[Number(qIdx)].options[Number(oIdx)].trait;
+        totals[trait] += 1;
+      });
+
+      const ranked = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      const [topTrait, topScore] = ranked[0];
+      const info = TRAIT_INFO[topTrait];
+
+      const box = document.getElementById("quiz-result-box");
+      box.style.display = "block";
+      box.innerHTML = `
+        <span class="badge badge-high">Танд хамгийн тохирох чиглэл (${topScore}/7 оноо)</span>
+        <h3 style="margin-top:10px;">${info.name}</h3>
+        <p>${info.desc}</p>
+        <p><strong>Санал болгох мэргэжлүүд:</strong> ${info.careers.join(" • ")}</p>
+        <div class="actions-row">
+          <button type="button" class="btn-primary" id="btn-go-calc">Энэ чиглэлийн босго оноог шалгах</button>
+          <button type="button" class="btn-secondary" id="btn-go-careers">Цалин & туршлага үзэх</button>
+        </div>
+      `;
+
+      document.getElementById("btn-go-calc").addEventListener("click", () => {
+        document.getElementById("search-input").value = "";
+        openTab("calc");
+        renderCalculator();
+      });
+      document.getElementById("btn-go-careers").addEventListener("click", () => openTab("careers"));
+      box.scrollIntoView({ behavior: "smooth" });
+    }
+
+    function renderSubjects() {
+      const container = document.getElementById("subjects-container");
+      const filterSelect = document.getElementById("filter-subject");
+      container.innerHTML = "";
+
+      SUBJECTS.forEach((subj) => {
+        const val = state.scores[subj];
+        const card = document.createElement("div");
+        card.className = "subject-card";
+
+        const top = document.createElement("div");
+        top.className = "subject-top";
+
+        const lbl = document.createElement("label");
+        const inputId = `score-${subj.replace(/\s+/g, "-")}`;
+        lbl.setAttribute("for", inputId);
+        lbl.textContent = subj;
+
+        const numInput = document.createElement("input");
+        numInput.type = "number";
+        numInput.min = "400";
+        numInput.max = "800";
+        numInput.value = String(val);
+        numInput.className = "score-num";
+        numInput.setAttribute("aria-label", `${subj} оноо`);
+
+        const rangeInput = document.createElement("input");
+        rangeInput.type = "range";
+        rangeInput.id = inputId;
+        rangeInput.min = "400";
+        rangeInput.max = "800";
+        rangeInput.step = "5";
+        rangeInput.value = String(val);
+
+        const sync = (newVal) => {
+          const clamped = Math.max(400, Math.min(800, Number(newVal) || 400));
+          state.scores[subj] = clamped;
+          numInput.value = String(clamped);
+          rangeInput.value = String(clamped);
+          renderCalculator();
+        };
+
+        rangeInput.addEventListener("input", () => sync(rangeInput.value));
+        numInput.addEventListener("change", () => sync(numInput.value));
+
+        top.appendChild(lbl);
+        top.appendChild(numInput);
+        card.appendChild(top);
+        card.appendChild(rangeInput);
+        container.appendChild(card);
+
+        const opt = document.createElement("option");
+        opt.value = subj;
+        opt.textContent = subj;
+        filterSelect.appendChild(opt);
+      });
+    }
+
+    function getChanceInfo(avgScore, cutoff) {
+      const diff = avgScore - cutoff;
+      if (diff >= 15) {
+        return { cls: "badge-high", label: `Тэнцэх магадлал өндөр (+${diff} оноо)` };
+      }
+      if (diff >= -25) {
+        return { cls: "badge-mid", label: `Босго оноонд ойрхон (${diff >= 0 ? "+" : ""}${diff} оноо)` };
+      }
+      return { cls: "badge-low", label: `Оноо дутуу (${diff} оноо)` };
+    }
+
+    function renderCalculator() {
+      const q = document.getElementById("search-input").value.trim().toLowerCase();
+      const region = document.getElementById("filter-region").value;
+      const subjFilter = document.getElementById("filter-subject").value;
+      const chanceFilter = document.getElementById("filter-chance").value;
+
+      const filtered = PROGRAMS.filter((p) => {
+        if (region !== "all" && p.region !== region) return false;
+        if (subjFilter !== "all" && !p.subjects.includes(subjFilter)) return false;
+        if (q && !p.uni.toLowerCase().includes(q) && !p.program.toLowerCase().includes(q)) return false;
+
+        const avg = Math.round((state.scores[p.subjects[0]] + state.scores[p.subjects[1]]) / 2);
+        const diff = avg - p.cutoff;
+        let ch = "low";
+        if (diff >= 15) ch = "high";
+        else if (diff >= -25) ch = "mid";
+
+        if (chanceFilter !== "all" && ch !== chanceFilter) return false;
+        return true;
+      });
+
+      const list = document.getElementById("calc-results");
+      document.getElementById("results-count").textContent = String(filtered.length);
+      list.innerHTML = "";
+
+      if (filtered.length === 0) {
+        list.innerHTML = `<p class="muted">Шүүлтийн нөхцөлд тохирох хөтөлбөр олдсонгүй. Шүүлтүүрээ өөрчилж үзнэ үү.</p>`;
+        return;
+      }
+
+      filtered.forEach((p) => {
+        const s1 = state.scores[p.subjects[0]];
+        const s2 = state.scores[p.subjects[1]];
+        const avg = Math.round((s1 + s2) / 2);
+        const info = getChanceInfo(avg, p.cutoff);
+
+        const card = document.createElement("div");
+        card.className = "prog-card";
+        card.innerHTML = `
+          <div>
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+              <span class="badge badge-tag">${p.uni}</span>
+              <span class="badge ${info.cls}">${info.label}</span>
+            </div>
+            <h4 style="margin:0 0 8px;">${p.program}</h4>
+            <ul class="meta-list">
+              <li><strong>Шалгалтын хичээл:</strong> ${p.subjects[0]} (${s1}) + ${p.subjects[1]} (${s2})</li>
+              <li><strong>Таны дундаж оноо:</strong> ${avg} | <strong>Жишиг босго:</strong> ${p.cutoff}</li>
+            </ul>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    function renderCareers() {
+      const container = document.getElementById("careers-list");
+      container.innerHTML = "";
+      CAREERS.forEach((c) => {
+        const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(c.ytQuery)}`;
+        const card = document.createElement("div");
+        card.className = "prog-card";
+        card.innerHTML = `
+          <div>
+            <span class="badge badge-high" style="margin-bottom:8px;">${c.demand}</span>
+            <h4 style="margin:0 0 8px;">${c.title}</h4>
+            <p style="margin:0 0 10px;"><strong>Цалингийн чиг хандлага:</strong> ${c.salary}</p>
+            <div class="quote-box">${c.story}</div>
+          </div>
+          <div>
+            <a class="yt-link" href="${ytUrl}" target="_blank" rel="noopener noreferrer">YouTube дээр холбогдох бичлэг хайх →</a>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function initFeedback() {
+      const storageKey = "mergejil_feedback_v1";
+      const form = document.getElementById("feedback-form");
+      const listEl = document.getElementById("fb-list");
+      const statusEl = document.getElementById("fb-status");
+
+      const loadItems = () => {
+        try {
+          return JSON.parse(localStorage.getItem(storageKey) || "[]");
+        } catch {
+          return [];
+        }
+      };
+
+      const renderItems = () => {
+        const items = loadItems();
+        if (items.length === 0) {
+          listEl.innerHTML = `<p class="muted">Одоогоор хадгалсан санал хүсэлт алга байна.</p>`;
+          return;
+        }
+        listEl.innerHTML = "<h4>Илгээсэн саналууд</h4>";
+        items.slice().reverse().forEach((it) => {
+          const div = document.createElement("div");
+          div.className = "feedback-item";
+          div.innerHTML = `<strong>${it.name}</strong> <span class="badge badge-tag">${it.topic}</span><p style="margin:6px 0 0;">${it.text}</p>`;
+          listEl.appendChild(div);
+        });
+      };
+
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("fb-name").value.trim();
+        const topic = document.getElementById("fb-topic").value;
+        const text = document.getElementById("fb-text").value.trim();
+        if (!name || !text) return;
+
+        const items = loadItems();
+        items.push({ name, topic, text, date: new Date().toISOString() });
+        try {
+          localStorage.setItem(storageKey, JSON.stringify(items));
+        } catch {}
+
+        form.reset();
+        statusEl.textContent = "Таны санал хүсэлт амжилттай бүртгэгдлээ.";
+        renderItems();
+      });
+
+      renderItems();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      initTabs();
+      initAccessibility();
+      renderQuiz();
+      renderSubjects();
+      renderCalculator();
+      renderCareers();
+      initFeedback();
+
+      document.getElementById("btn-show-quiz-result").addEventListener("click", showQuizResult);
+      document.getElementById("btn-reset-quiz").addEventListener("click", () => {
+        state.answers = {};
+        document.getElementById("quiz-result-box").style.display = "none";
+        renderQuiz();
+      });
+
+      ["search-input", "filter-region", "filter-subject", "filter-chance"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", renderCalculator);
+        document.getElementById(id).addEventListener("change", renderCalculator);
+      });
+    });
+  </script>
+</body>
+</html>
