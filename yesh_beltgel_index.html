@@ -1,96 +1,522 @@
-mkdir -p major-cutoff-app/supabase && cd major-cutoff-app && cat << 'EOF' > supabase/schema.sql
-CREATE TABLE IF NOT EXISTS public.majors (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  slug TEXT UNIQUE NOT NULL,
-  name TEXT NOT NULL,
-  track TEXT NOT NULL CHECK (track IN ('STEM', 'BIZ', 'HUM', 'CRE')),
-  description TEXT NOT NULL,
-  required_subjects TEXT[] NOT NULL DEFAULT '{}',
-  avg_salary_range TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+"use client";
 
-CREATE TABLE IF NOT EXISTS public.programs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  major_id UUID NOT NULL REFERENCES public.majors(id) ON DELETE CASCADE,
-  university_name TEXT NOT NULL,
-  program_name TEXT NOT NULL,
-  country TEXT NOT NULL DEFAULT 'Монгол',
-  subjects TEXT[] NOT NULL DEFAULT '{}',
-  reference_cutoff_score INTEGER NOT NULL CHECK (reference_cutoff_score BETWEEN 0 AND 800),
-  note TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-);
+import React, { useMemo, useState } from "react";
 
-CREATE TABLE IF NOT EXISTS public.saved_programs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
-  program_id UUID NOT NULL REFERENCES public.programs(id) ON DELETE CASCADE,
-  target_score INTEGER CHECK (target_score BETWEEN 0 AND 800),
-  personal_note TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  UNIQUE (user_id, program_id)
-);
+type TrackId = "STEM" | "BIZ" | "HUM" | "CRE";
 
-CREATE INDEX IF NOT EXISTS idx_majors_track ON public.majors(track);
-CREATE INDEX IF NOT EXISTS idx_programs_major_id ON public.programs(major_id);
-CREATE INDEX IF NOT EXISTS idx_saved_programs_user_id ON public.saved_programs(user_id);
+type QuizQuestion = {
+  id: number;
+  text: string;
+  primaryTrack: TrackId;
+  secondaryTrack: TrackId;
+};
 
-ALTER TABLE public.majors ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.programs ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.saved_programs ENABLE ROW LEVEL SECURITY;
+type ProgramItem = {
+  id: string;
+  university: string;
+  major: string;
+  track: TrackId;
+  subjects: [string, string];
+  referenceCutoffScore: number;
+  note: string;
+};
 
-DROP POLICY IF EXISTS "Allow public read access to majors" ON public.majors;
-CREATE POLICY "Allow public read access to majors"
-  ON public.majors FOR SELECT USING (true);
+const TRACK_LABELS: Record<
+  TrackId,
+  { title: string; subtitle: string; majors: string[] }
+> = {
+  STEM: {
+    title: "STEM — Шинжлэх ухаан, Технологи, Инженерчлэл",
+    subtitle: "Логик бодлого, өгөгдөл, програмчлал, инженерчлэл ба эрүүл мэнд",
+    majors: [
+      "Программ хангамж / Мэдээллийн технологи",
+      "Барилгын болон цахилгаан инженер",
+      "Хүний их эмч / Биотехнологи",
+      "Статистик / Хэрэглээний математик",
+    ],
+  },
+  BIZ: {
+    title: "BIZ — Бизнес, Эдийн засаг, Удирдлага, Эрх зүй",
+    subtitle: "Зах зээлийн шинжилгээ, санхүү, менежмент ба хууль эрх зүй",
+    majors: [
+      "Санхүү / Эдийн засаг",
+      "Бизнесийн удирдлага / Маркетинг",
+      "Эрх зүй / Олон улсын харилцаа",
+    ],
+  },
+  HUM: {
+    title: "HUM — Хүмүүнлэг, Боловсрол, Хэл шинжлэл, Нийгэм",
+    subtitle: "Багшлахуй, хэл бичиг, сэтгэл судлал, түүх ба нийгмийн судалгаа",
+    majors: [
+      "Монгол хэл, уран зохиолын багш",
+      "Англи хэлний багш / Орчуулга зүй",
+      "Сэтгэл судлал / Боловсрол судлал",
+      "Түүх / Социологи",
+    ],
+  },
+  CRE: {
+    title: "CRE — Дизайн, Урлаг, Медиа, Архитектор",
+    subtitle: "Визуал зохиомж, бүтээлч сэтгэлгээ, контент ба орон зайн шийдэл",
+    majors: [
+      "График дизайн / Интерьер дизайн",
+      "Архитектор / Хот төлөвлөлт",
+      "Сэтгүүл зүй / Мультимедиа продюсер",
+    ],
+  },
+};
 
-DROP POLICY IF EXISTS "Allow public read access to programs" ON public.programs;
-CREATE POLICY "Allow public read access to programs"
-  ON public.programs FOR SELECT USING (true);
+const QUIZ_QUESTIONS: QuizQuestion[] = [
+  {
+    id: 1,
+    text: "Тоон өгөгдөл, логик бодлого эсвэл систем хэрхэн ажилладагийг ухаж ойлгох надад сонирхолтой байдаг.",
+    primaryTrack: "STEM",
+    secondaryTrack: "BIZ",
+  },
+  {
+    id: 2,
+    text: "Хүмүүст шинэ зүйл тайлбарлах, зааж сургах эсвэл хүний зан төлөв, сэтгэл зүйг ойлгох нь надад таалагддаг.",
+    primaryTrack: "HUM",
+    secondaryTrack: "BIZ",
+  },
+  {
+    id: 3,
+    text: "Шинэ санаа гаргах, өнгө, дүрс, зохиомж эсвэл видео/контент бүтээхэд би илүү урам зориг авдаг.",
+    primaryTrack: "CRE",
+    secondaryTrack: "HUM",
+  },
+  {
+    id: 4,
+    text: "Төсөв тооцоолох, зах зээлийн эрэлт хэрэгцээг судлах эсвэл төсөл зохион байгуулж удирдах дуртай.",
+    primaryTrack: "BIZ",
+    secondaryTrack: "STEM",
+  },
+  {
+    id: 5,
+    text: "Туршилт хийх, багаж/програм ашиглан бодит зүйл бүтээх эсвэл техникийн асуудал шийдвэрлэх нь сонирхолтой.",
+    primaryTrack: "STEM",
+    secondaryTrack: "CRE",
+  },
+  {
+    id: 6,
+    text: "Унших, бичих, ярилцах, эсвэл түүх, соёл, нийгмийн үзэгдлийн талаар гүнзгийрүүлэн судлах дуртай.",
+    primaryTrack: "HUM",
+    secondaryTrack: "CRE",
+  },
+  {
+    id: 7,
+    text: "Хүмүүсийг ятгах, хэлэлцээр хийх, багийг идэвхжүүлэх эсвэл ашиг орлого олох арга зам сэдэх нь надад амар санагддаг.",
+    primaryTrack: "BIZ",
+    secondaryTrack: "HUM",
+  },
+  {
+    id: 8,
+    text: "Стандарт загварыг дагах гэхээсээ илүү өөрийн өвөрмөц хэв маяг, шинэ өнцгийг гаргаж ирэх нь чухал.",
+    primaryTrack: "CRE",
+    secondaryTrack: "BIZ",
+  },
+  {
+    id: 9,
+    text: "Бие даан сууж, удаан хугацаанд нэг асуудал дээр төвлөрч нарийн нягт ажиллаж чаддаг.",
+    primaryTrack: "STEM",
+    secondaryTrack: "HUM",
+  },
+  {
+    id: 10,
+    text: "Бусдын санаа бодлыг сонсож, уур амьсгалыг зөв чиглүүлэх эсвэл олон нийттэй хамтран ажиллах дуртай.",
+    primaryTrack: "HUM",
+    secondaryTrack: "BIZ",
+  },
+];
 
-DROP POLICY IF EXISTS "Users can view their own saved programs" ON public.saved_programs;
-CREATE POLICY "Users can view their own saved programs"
-  ON public.saved_programs FOR SELECT USING (auth.uid() = user_id);
+const PROGRAMS: ProgramItem[] = [
+  {
+    id: "num-cs",
+    university: "МУИС",
+    major: "Программ хангамж",
+    track: "STEM",
+    subjects: ["Математик", "Англи хэл"],
+    referenceCutoffScore: 560,
+    note: "Жишиг босго оноо",
+  },
+  {
+    id: "num-fin",
+    university: "МУИС",
+    major: "Санхүү / Эдийн засаг",
+    track: "BIZ",
+    subjects: ["Математик", "Англи хэл"],
+    referenceCutoffScore: 550,
+    note: "Жишиг босго оноо",
+  },
+  {
+    id: "num-law",
+    university: "МУИС",
+    major: "Эрх зүй",
+    track: "BIZ",
+    subjects: ["Нийгэм судлал", "Англи хэл"],
+    referenceCutoffScore: 560,
+    note: "Жишиг босго оноо",
+  },
+  {
+    id: "num-psych",
+    university: "МУИС",
+    major: "Сэтгэл судлал",
+    track: "HUM",
+    subjects: ["Нийгэм судлал", "Монгол хэл"],
+    referenceCutoffScore: 500,
+    note: "Жишиг босго оноо",
+  },
+  {
+    id: "must-it",
+    university: "ШУТИС",
+    major: "Мэдээллийн технологи",
+    track: "STEM",
+    subjects: ["Математик", "Физик"],
+    referenceCutoffScore: 520,
+    note: "Жишиг босго оноо",
+  },
+  {
+    id: "must-arch",
+    university: "ШУТИС",
+    major: "Архитектор",
+    track: "CRE",
+    subjects: ["Математик", "Физик"],
+    referenceCutoffScore: 500,
+    note: "Ур чадварын шалгалт нэмэлтээр авч магадгүй",
+  },
+  {
+    id: "msue-mon",
+    university: "МУБИС",
+    major: "Монгол хэл, уран зохиолын багш",
+    track: "HUM",
+    subjects: ["Монгол хэл", "Нийгэм судлал"],
+    referenceCutoffScore: 480,
+    note: "Жишиг босго оноо",
+  },
+  {
+    id: "msue-eng",
+    university: "МУБИС",
+    major: "Англи хэлний багш",
+    track: "HUM",
+    subjects: ["Англи хэл", "Нийгэм судлал"],
+    referenceCutoffScore: 500,
+    note: "Жишиг босго оноо",
+  },
+  {
+    id: "mnums-med",
+    university: "АШУҮИС",
+    major: "Хүний их эмч",
+    track: "STEM",
+    subjects: ["Биологи", "Хими"],
+    referenceCutoffScore: 560,
+    note: "Өрсөлдөөн өндөртэй хөтөлбөр",
+  },
+];
 
-DROP POLICY IF EXISTS "Users can insert their own saved programs" ON public.saved_programs;
-CREATE POLICY "Users can insert their own saved programs"
-  ON public.saved_programs FOR INSERT WITH CHECK (auth.uid() = user_id);
+const ALL_SUBJECTS = [
+  "Математик",
+  "Англи хэл",
+  "Физик",
+  "Биологи",
+  "Хими",
+  "Нийгэм судлал",
+  "Монгол хэл",
+  "Түүх",
+];
 
-DROP POLICY IF EXISTS "Users can update their own saved programs" ON public.saved_programs;
-CREATE POLICY "Users can update their own saved programs"
-  ON public.saved_programs FOR UPDATE USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id);
+function evaluateStatus(diff: number): {
+  label: string;
+  badgeColor: string;
+} {
+  if (diff >= 20) {
+    return { label: "Өндөр магадлалтай", badgeColor: "#15803d" };
+  }
+  if (diff >= -25) {
+    return { label: "Өрсөлдөөнтэй", badgeColor: "#b45309" };
+  }
+  return { label: "Зорилтот", badgeColor: "#b91c1c" };
+}
 
-DROP POLICY IF EXISTS "Users can delete their own saved programs" ON public.saved_programs;
-CREATE POLICY "Users can delete their own saved programs"
-  ON public.saved_programs FOR DELETE USING (auth.uid() = user_id);
-EOF
+export default function CareerAndCutoffApp() {
+  const [answers, setAnswers] = useState<Record<number, number>>(() => {
+    const initial: Record<number, number> = {};
+    for (const q of QUIZ_QUESTIONS) initial[q.id] = 3;
+    return initial;
+  });
 
-cat << 'EOF' > .env.example
-NEXT_PUBLIC_SUPABASE_URL=https://njldwariolbuiycwydwx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
-EOF
+  const [scores, setScores] = useState<Record<string, number>>({
+    Математик: 560,
+    "Англи хэл": 550,
+    Физик: 520,
+    Биологи: 540,
+    Хими: 530,
+    "Нийгэм судлал": 530,
+    "Монгол хэл": 520,
+    Түүх: 500,
+  });
 
-cat << 'EOF' > .gitignore
-node_modules/
-.next/
-out/
-dist/
-.env
-.env.local
-.env*.local
-*.DS_Store
-EOF
+  const [trackFilter, setTrackFilter] = useState<"ALL" | TrackId>("ALL");
 
-cat << 'EOF' > README.md
-# Мэргэжил Сонголт ба ЭЕШ Босго Онооны Тооцоолуур
+  const quizResult = useMemo(() => {
+    const totals: Record<TrackId, number> = {
+      STEM: 0,
+      BIZ: 0,
+      HUM: 0,
+      CRE: 0,
+    };
 
-12-р ангийн сурагчдад зориулсан сонирхол/зан төлөвийн тест (`STEM`, `BIZ`, `HUM`, `CRE`), мэргэжлийн лавлах болон их, дээд сургуулийн жишиг босго онооны тооцоолуур.
+    for (const q of QUIZ_QUESTIONS) {
+      const val = answers[q.id] ?? 0;
+      totals[q.primaryTrack] += val * 1.0;
+      totals[q.secondaryTrack] += val * 0.4;
+    }
 
-## Ажиллуулах заавар
-1. `npm install`
-2. `.env.example`-ийг хуулж `.env.local` үүсгээд `NEXT_PUBLIC_SUPABASE_ANON_KEY`-ийг оруулна.
-3. `supabase/schema.sql`-ийг [Supabase SQL Editor](https://supabase.com/dashboard/project/njldwariolbuiycwydwx/sql/907dc1ef-d20a-4635-adb0-80976e208054#main) дээр ажиллуулна.
-4. `npm run dev`
-EOF
+    const sum = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
+    const ranked = (Object.keys(totals) as TrackId[])
+      .map((track) => ({
+        track,
+        score: Number(totals[track].toFixed(1)),
+        percentage: Math.round((totals[track] / sum) * 100),
+      }))
+      .sort((a, b) => b.score - a.score);
 
-git init && git add . && git commit -m "feat: add major quiz, cutoff calculator, and supabase schema" && git branch -M main && git remote add origin https://github.com/ХЭРЭГЛЭГЧИЙН_НЭР/РЕПОЗИТОРИЙН_НЭР.git && git push -u origin main
+    return {
+      top: ranked[0],
+      second: ranked[1],
+      ranked,
+    };
+  }, [answers]);
+
+  const evaluatedPrograms = useMemo(() => {
+    return PROGRAMS.filter((p) =>
+      trackFilter === "ALL" ? true : p.track === trackFilter
+    ).map((p) => {
+      const [s1, s2] = p.subjects;
+      const v1 = scores[s1] ?? 0;
+      const v2 = scores[s2] ?? 0;
+      const avg = Math.round((v1 + v2) / 2);
+      const diff = avg - p.referenceCutoffScore;
+      const status = evaluateStatus(diff);
+      return { ...p, v1, v2, avg, diff, status };
+    });
+  }, [scores, trackFilter]);
+
+  return (
+    <div style={{ maxWidth: 960, margin: "0 auto", padding: 24, fontFamily: "sans-serif" }}>
+      <h1>12-р анги: Мэргэжил сонголт ба ЭЕШ босго онооны тооцоолуур</h1>
+      <p style={{ color: "#555" }}>
+        Жишиг босго оноо нь баримжаа утга тул элсэлтийн тухайн оны журмыг заавал нягтална уу.
+      </p>
+
+      {/* 1. Сонирхлын 10 асуулт */}
+      <section style={{ marginTop: 28 }}>
+        <h2>1. Сонирхол ба зан төлөвийн тест (1–5 оноо)</h2>
+        <p style={{ fontSize: 14, color: "#666" }}>
+          1 = Огт санал нийлэхгүй · 3 = Дунд зэрэг · 5 = Бүрэн санал нийлнэ
+        </p>
+
+        <div style={{ display: "grid", gap: 12, marginTop: 12 }}>
+          {QUIZ_QUESTIONS.map((q) => (
+            <div
+              key={q.id}
+              style={{
+                border: "1px solid #e5e7eb",
+                borderRadius: 10,
+                padding: 14,
+                background: "#fafafa",
+              }}
+            >
+              <div style={{ fontWeight: 600, marginBottom: 8 }}>
+                {q.id}. {q.text}
+              </div>
+              <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                {[1, 2, 3, 4, 5].map((num) => {
+                  const active = answers[q.id] === num;
+                  return (
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() =>
+                        setAnswers((prev) => ({ ...prev, [q.id]: num }))
+                      }
+                      style={{
+                        padding: "6px 14px",
+                        borderRadius: 8,
+                        border: active ? "2px solid #111827" : "1px solid #d1d5db",
+                        background: active ? "#111827" : "#ffffff",
+                        color: active ? "#ffffff" : "#111827",
+                        fontWeight: active ? 700 : 400,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {num}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Тестийн үр дүн */}
+        <div
+          style={{
+            marginTop: 18,
+            padding: 18,
+            borderRadius: 12,
+            border: "1px solid #cbd5e1",
+            background: "#f8fafc",
+          }}
+        >
+          <h3>Тестийн үр дүн</h3>
+          <p>
+            Тэргүүлэх чиглэл: <b>{TRACK_LABELS[quizResult.top.track].title}</b>{" "}
+            ({quizResult.top.percentage}%) · Хоёрдогч чиглэл:{" "}
+            <b>{quizResult.second.track}</b> ({quizResult.second.percentage}%)
+          </p>
+          <p style={{ fontSize: 14, color: "#334155" }}>
+            {TRACK_LABELS[quizResult.top.track].subtitle}
+          </p>
+          <div style={{ marginTop: 10 }}>
+            <b>Санал болгох мэргэжлүүд:</b>
+            <ul style={{ marginTop: 6 }}>
+              {TRACK_LABELS[quizResult.top.track].majors.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          </div>
+          <button
+            type="button"
+            onClick={() => setTrackFilter(quizResult.top.track)}
+            style={{
+              marginTop: 8,
+              padding: "8px 14px",
+              borderRadius: 8,
+              border: "none",
+              background: "#2563eb",
+              color: "#fff",
+              cursor: "pointer",
+            }}
+          >
+            Тооцоолуурыг {quizResult.top.track} чиглэлээр шүүх
+          </button>
+        </div>
+      </section>
+
+      {/* 2. ЭЕШ босго онооны тооцоолуур */}
+      <section style={{ marginTop: 36 }}>
+        <h2>2. ЭЕШ-ийн жишиг босго онооны тооцоолуур</h2>
+        <p style={{ fontSize: 14, color: "#666" }}>
+          Төлөвлөж буй эсвэл авсан ЭЕШ-ийн оноогоо (0–800) оруулна уу:
+        </p>
+
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+            gap: 12,
+            marginTop: 12,
+          }}
+        >
+          {ALL_SUBJECTS.map((subj) => (
+            <label
+              key={subj}
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: 4,
+                padding: 10,
+                border: "1px solid #e5e7eb",
+                borderRadius: 8,
+              }}
+            >
+              <span style={{ fontSize: 13, fontWeight: 600 }}>{subj}</span>
+              <input
+                type="number"
+                min={0}
+                max={800}
+                value={scores[subj] ?? 0}
+                onChange={(e) => {
+                  const raw = Number(e.target.value);
+                  const clamped = Math.max(0, Math.min(800, Number.isNaN(raw) ? 0 : raw));
+                  setScores((prev) => ({ ...prev, [subj]: clamped }));
+                }}
+                style={{ padding: 6, borderRadius: 6, border: "1px solid #cbd5e1" }}
+              />
+            </label>
+          ))}
+        </div>
+
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 18 }}>
+          {(["ALL", "STEM", "BIZ", "HUM", "CRE"] as const).map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => setTrackFilter(t)}
+              style={{
+                padding: "6px 12px",
+                borderRadius: 8,
+                border: trackFilter === t ? "2px solid #111827" : "1px solid #d1d5db",
+                background: trackFilter === t ? "#111827" : "#fff",
+                color: trackFilter === t ? "#fff" : "#111827",
+                cursor: "pointer",
+              }}
+            >
+              {t === "ALL" ? "Бүх чиглэл" : t}
+            </button>
+          ))}
+        </div>
+
+        <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
+          {evaluatedPrograms.map((item) => (
+            <div
+              key={item.id}
+              style={{
+                border: "1px solid #e5e7eb",
+                borderRadius: 10,
+                padding: 14,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: 12,
+              }}
+            >
+              <div>
+                <div style={{ fontWeight: 700, fontSize: 16 }}>
+                  {item.university} — {item.major}{" "}
+                  <span style={{ fontSize: 12, color: "#64748b" }}>({item.track})</span>
+                </div>
+                <div style={{ fontSize: 14, color: "#374151", marginTop: 4 }}>
+                  {item.subjects[0]}: <b>{item.v1}</b> · {item.subjects[1]}: <b>{item.v2}</b> →
+                  Дундаж: <b>{item.avg}</b> (Жишиг босго: {item.referenceCutoffScore})
+                </div>
+                <div style={{ fontSize: 12, color: "#6b7280", marginTop: 2 }}>
+                  {item.note}
+                </div>
+              </div>
+
+              <div style={{ textAlign: "right" }}>
+                <span
+                  style={{
+                    display: "inline-block",
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    background: item.status.badgeColor,
+                    color: "#fff",
+                    fontSize: 13,
+                    fontWeight: 600,
+                  }}
+                >
+                  {item.status.label}
+                </span>
+                <div style={{ fontSize: 13, marginTop: 4, color: "#374151" }}>
+                  Зөрүү: {item.diff >= 0 ? `+${item.diff}` : item.diff}
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
